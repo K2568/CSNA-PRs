@@ -1,7 +1,5 @@
 package net.furtitwo.createstuffadditions.entity;
 
-import net.minecraftforge.common.ForgeMod;
-
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -89,9 +87,10 @@ public class LiftedBlockEntity extends Mob {
 		return true;
 	}
 
+	// PORT: Forge canDrownInFluidType(FluidType) -> vanilla canBreatheUnderwater (never drowns, in any fluid)
 	@Override
-	public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
-		return false;
+	public boolean canBreatheUnderwater() {
+		return true;
 	}
 
 	@Override
@@ -209,7 +208,7 @@ public class LiftedBlockEntity extends Mob {
 		builder = builder.add(Attributes.ARMOR, 0);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 0);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 0);
-		builder = builder.add(ForgeMod.SWIM_SPEED.get(), 0);
+		// PORT-TODO: Forge's SWIM_SPEED attribute (set to 0) has no Fabric equivalent; MOVEMENT_SPEED is already 0 so the block does not swim on its own
 		return builder;
 	}
 }

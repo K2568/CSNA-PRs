@@ -1,8 +1,6 @@
 package net.furtitwo.createstuffadditions.logic.event;
 
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,9 +13,16 @@ import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
 
 /** Easter egg: the mod's developers and friends drop a signature item when they die. */
-@Mod.EventBusSubscriber
 public final class DevPlayerDrops {
 	private DevPlayerDrops() {
+	}
+
+	/** Called from {@code onInitialize}. */
+	public static void register() {
+		// PORT: LivingDeathEvent -> ServerLivingEntityEvents.AFTER_DEATH (fired from LivingEntity.die and ServerPlayer.die).
+		// ALLOW_DEATH was not used: it fires before the totem check, so a player saved by a totem would still drop the item.
+		// The signature item now spawns after the death loot instead of just before it, which changes nothing visible.
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> onEntityDeath(entity));
 	}
 
 	@Nullable
@@ -35,9 +40,7 @@ public final class DevPlayerDrops {
 		};
 	}
 
-	@SubscribeEvent
-	public static void onEntityDeath(LivingDeathEvent event) {
-		LivingEntity entity = event.getEntity();
+	private static void onEntityDeath(LivingEntity entity) {
 		if (!(entity instanceof Player) || !(entity.level() instanceof ServerLevel level))
 			return;
 		ItemLike drop = signatureDrop(entity.getDisplayName().getString());

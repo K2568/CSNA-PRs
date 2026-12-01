@@ -15,7 +15,7 @@ import net.minecraft.client.model.EntityModel;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 
-// Back Jetpack (Curios back slot), ported from the old curios_jetpack MCreator workspace. Made with Blockbench 4.6.4
+// Back Jetpack (Accessories "back" slot on Fabric, was the Curios back slot on Forge; class name kept to limit the diff), ported from the old curios_jetpack MCreator workspace. Made with Blockbench 4.6.4
 public class Modelcurios_jetpack<T extends Entity> extends EntityModel<T> {
 	// This layer location should be baked with EntityRendererProvider.Context in
 	// the entity renderer and passed into this model's constructor

@@ -1,6 +1,5 @@
 package net.furtitwo.createstuffadditions.item.armor;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;

@@ -1,4 +1,3 @@
-
 package net.furtitwo.createstuffadditions.entity;
 
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +23,8 @@ import net.furtitwo.createstuffadditions.logic.drone.BrassCubeBehaviour;
 
 import javax.annotation.Nullable;
 
-public class BrassCubeREntity extends PathfinderMob {
+public class BrassCubeREntity extends PathfinderMob implements PersistentDataHolder {
+
 	public BrassCubeREntity(EntityType<BrassCubeREntity> type, Level world) {
 		super(type, world);
 		xpReward = 0;

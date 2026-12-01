@@ -1,20 +1,18 @@
 package net.furtitwo.createstuffadditions.network;
 
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.network.NetworkEvent;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 import net.furtitwo.createstuffadditions.CreateSaMod;
 import net.furtitwo.createstuffadditions.fuel.BulkInsert;
 
-import java.util.function.Supplier;
-
 /** Client to server: the CTRL key (insert the whole stack when refuelling) was pressed or released. */
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public record BulkInsertMessage(boolean held) {
+	public static final ResourceLocation ID = new ResourceLocation(CreateSaMod.MODID, "bulk_insert");
+
 	public BulkInsertMessage(FriendlyByteBuf buffer) {
 		this(buffer.readBoolean());
 	}
@@ -23,17 +21,17 @@ public record BulkInsertMessage(boolean held) {
 		buffer.writeBoolean(message.held());
 	}
 
-	public static void handler(BulkInsertMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
-		NetworkEvent.Context context = contextSupplier.get();
-		context.enqueueWork(() -> {
-			if (context.getSender() != null)
-				BulkInsert.setHeld(context.getSender(), message.held());
-		});
-		context.setPacketHandled(true);
+	public FriendlyByteBuf toBuf() {
+		FriendlyByteBuf buf = PacketByteBufs.create();
+		buffer(this, buf);
+		return buf;
 	}
 
-	@SubscribeEvent
-	public static void registerMessage(FMLCommonSetupEvent event) {
-		CreateSaMod.addNetworkMessage(BulkInsertMessage.class, BulkInsertMessage::buffer, BulkInsertMessage::new, BulkInsertMessage::handler);
+	/** Common side (onInitialize). The Fabric handler runs on the network thread: decode there, act on the server thread. */
+	public static void register() {
+		ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, responseSender) -> {
+			BulkInsertMessage message = new BulkInsertMessage(buf);
+			server.execute(() -> BulkInsert.setHeld(player, message.held()));
+		});
 	}
 }

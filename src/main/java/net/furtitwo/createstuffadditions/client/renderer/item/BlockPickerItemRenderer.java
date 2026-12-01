@@ -1,7 +1,7 @@
 package net.furtitwo.createstuffadditions.client.renderer.item;
 
 import net.furtitwo.createstuffadditions.util.StackData;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -43,8 +43,10 @@ public class BlockPickerItemRenderer extends CustomRenderedItemModelRenderer {
 		float offset = -0.125f;
 		float worldTime = AnimationTickHolder.getRenderTime() / 10;
 		float angle = worldTime * -12.5f;
-		if (stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null).getFluidInTank(0).getAmount() > 0) {
-			angle = worldTime * (-12.5f + (float) Math.round((stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null).getFluidInTank(0).getAmount() / (CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity * 5f)) * -15) * 4f);
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage.amount (mB, 0 when the stack has no tank instead of an NPE)
+		int stored = FuelStorage.amount(stack, 0);
+		if (stored > 0) {
+			angle = worldTime * (-12.5f + (float) Math.round((stored / (CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity * 5f)) * -15) * 4f);
 			if (StackData.read(stack).getBoolean("tagAction"))
 				angle = worldTime * -180.0f;
 		}

@@ -2,13 +2,9 @@ package net.furtitwo.createstuffadditions.logic.gadget;
 
 import net.furtitwo.createstuffadditions.util.StackData;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
-import net.minecraftforge.fluids.FluidStack;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -17,12 +13,10 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,8 +24,8 @@ import net.furtitwo.createstuffadditions.CreateSaMod;
 import net.furtitwo.createstuffadditions.entity.BrassCubeREntity;
 import net.furtitwo.createstuffadditions.entity.LiftedBlockEntity;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
+import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.init.CreateSaModEntities;
-import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
 
 import java.util.Comparator;
 import java.util.List;
@@ -158,7 +152,8 @@ public final class BlockPicker {
 	private static void tickCooldown(ItemStack stack) {
 		double cooldown = tag(stack).getDouble(COOLDOWN);
 		if (cooldown >= 5) {
-			CustomFluidHandlerItemStack.drainTank(stack, new FluidStack(Fluids.WATER, DRAIN_MB), false);
+			// PORT: Forge FluidStack drain -> FuelStorage (the Block Picker is a single water tank, FuelType.HYDRAULIC)
+			FuelStorage.consume(stack, FuelType.HYDRAULIC, DRAIN_MB);
 			StackData.update(stack, tag -> tag.putDouble(COOLDOWN, 0));
 		} else {
 			StackData.update(stack, tag -> tag.putDouble(COOLDOWN, cooldown + 1));

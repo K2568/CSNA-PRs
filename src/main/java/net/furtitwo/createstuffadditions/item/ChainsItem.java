@@ -1,10 +1,10 @@
 
 package net.furtitwo.createstuffadditions.item;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.Rarity;
@@ -20,7 +20,7 @@ public class ChainsItem extends Item {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack itemstack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		super.appendHoverText(itemstack, tooltipLevel, list, flag);
 		list.add(Component.translatable("item.create_sa.chains.description_0"));

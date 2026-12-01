@@ -1,4 +1,3 @@
-
 package net.furtitwo.createstuffadditions.entity;
 
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +34,8 @@ import javax.annotation.Nullable;
 
 import java.util.List;
 
-public class BrassDroneEntity extends TamableAnimal {
+public class BrassDroneEntity extends TamableAnimal implements PersistentDataHolder {
+
 	public BrassDroneEntity(EntityType<BrassDroneEntity> type, Level world) {
 		super(type, world);
 		xpReward = 0;

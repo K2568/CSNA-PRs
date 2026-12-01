@@ -1,21 +1,20 @@
 package net.furtitwo.createstuffadditions.network;
 
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 
 import net.furtitwo.createstuffadditions.logic.control.KeyActions;
 import net.furtitwo.createstuffadditions.CreateSaMod;
 
-import java.util.function.Supplier;
-
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+/** Client to server: the decrease reach key was pressed. */
 public class DecreaseReachMessage {
+	public static final ResourceLocation ID = new ResourceLocation(CreateSaMod.MODID, "decrease_reach");
+
 	private final int eventType, pressedms;
 
 	public DecreaseReachMessage(int eventType, int pressedms) {
@@ -32,16 +31,15 @@ public class DecreaseReachMessage {
 		buffer.writeInt(message.pressedms);
 	}
 
-	public static void handler(DecreaseReachMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
-		NetworkEvent.Context context = contextSupplier.get();
-		context.enqueueWork(() -> {
-			if (context.getSender() != null)
-				pressAction(context.getSender(), message.eventType, message.pressedms);
-		});
-		context.setPacketHandled(true);
+	public FriendlyByteBuf toBuf() {
+		FriendlyByteBuf buf = PacketByteBufs.create();
+		buffer(this, buf);
+		return buf;
 	}
 
 	public static void pressAction(Player entity, int type, int pressedms) {
+		if (entity == null)
+			return;
 		Level world = entity.level();
 		// security measure to prevent arbitrary chunk generation
 		if (!world.hasChunkAt(entity.blockPosition()))
@@ -50,8 +48,11 @@ public class DecreaseReachMessage {
 			KeyActions.onReachKey(entity, false);
 	}
 
-	@SubscribeEvent
-	public static void registerMessage(FMLCommonSetupEvent event) {
-		CreateSaMod.addNetworkMessage(DecreaseReachMessage.class, DecreaseReachMessage::buffer, DecreaseReachMessage::new, DecreaseReachMessage::handler);
+	/** Common side (onInitialize). The Fabric handler runs on the network thread: decode there, act on the server thread. */
+	public static void register() {
+		ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, responseSender) -> {
+			DecreaseReachMessage message = new DecreaseReachMessage(buf);
+			server.execute(() -> pressAction(player, message.eventType, message.pressedms));
+		});
 	}
 }

@@ -2,30 +2,23 @@ package net.furtitwo.createstuffadditions.logic.gadget;
 
 import net.furtitwo.createstuffadditions.util.StackData;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
-import net.minecraftforge.fluids.FluidStack;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
 import net.furtitwo.createstuffadditions.entity.FlamethrowerPr2Entity;
 import net.furtitwo.createstuffadditions.entity.FlamethrowerPrEntity;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
+import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.init.CreateSaModEntities;
-import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
 
 /**
  * Flamethrower: right-click toggles it; while active and held it fires a flame projectile every tick, burning lava.
@@ -58,7 +51,8 @@ public final class Flamethrower {
 		boolean hellfire = CreateSaModEnchantments.level(stack, CreateSaModEnchantments.HELLFIRE) != 0;
 		if (!level.isClientSide())
 			shoot(level, holder, hellfire ? soulFlame(level) : flame(level), hellfire ? 4 : 2);
-		CustomFluidHandlerItemStack.drainTank(stack, new FluidStack(Fluids.LAVA, hellfire ? 100 : 10), false);
+		// PORT: Forge FluidStack drain -> FuelStorage (the Flamethrower is a single lava tank, FuelType.HEAT)
+		FuelStorage.consume(stack, FuelType.HEAT, hellfire ? 100 : 10);
 		if (!level.isClientSide())
 			GadgetSounds.play(level, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.BLAZE_SHOOT, 0.2f, (float) (Mth.nextInt(RandomSource.create(), 15, 25) * 0.1));
 	}

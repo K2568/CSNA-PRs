@@ -21,10 +21,10 @@
       "item": "create_sa:heat_engine"
     },
     "4": {
-      "tag": "forge:ingots/zinc"
+      "tag": "c:zinc_ingots"
     },
     "5": {
-      "tag": "forge:stone"
+      "tag": "c:stone"
     }
   },
   "result": {

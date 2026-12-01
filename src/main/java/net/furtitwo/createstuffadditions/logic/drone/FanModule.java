@@ -22,7 +22,7 @@ public final class FanModule extends DroneModule {
 	protected void onMountedTick(LevelAccessor world, Entity module, BrassDroneEntity drone) {
 		Controller controller = activeController(drone);
 		if (controller == null) {
-			module.getPersistentData().putBoolean("tagActive", false);
+			DroneCommon.persistentData(module).putBoolean("tagActive", false);
 			return;
 		}
 		// Projectiles are only deflected when the controller is in the main hand
@@ -41,6 +41,6 @@ public final class FanModule extends DroneModule {
 				target.setDeltaMovement(new Vec3(motion.x() + dx * 0.1, motion.y(), motion.z() + dz * 0.1));
 			}
 		}
-		module.getPersistentData().putBoolean("tagActive", true);
+		DroneCommon.persistentData(module).putBoolean("tagActive", true);
 	}
 }

@@ -58,7 +58,7 @@
           "item": "create_sa:incomplete_heat_engine"
         },
         {
-          "tag": "forge:nuggets/zinc"
+          "tag": "c:zinc_nuggets"
         }
       ],
       "results": [
@@ -74,7 +74,7 @@
           "item": "create_sa:incomplete_heat_engine"
         },
         {
-          "tag": "forge:nuggets/copper"
+          "tag": "c:copper_nuggets"
         }
       ],
       "results": [

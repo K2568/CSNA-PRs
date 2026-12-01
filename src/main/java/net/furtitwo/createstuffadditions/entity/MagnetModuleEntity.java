@@ -1,23 +1,9 @@
-
 package net.furtitwo.createstuffadditions.entity;
-
-import net.minecraftforge.network.NetworkHooks;
-import javax.annotation.Nullable;
-import net.minecraft.core.Direction;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.wrapper.EntityHandsInvWrapper;
-import net.minecraftforge.items.wrapper.EntityArmorInvWrapper;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
-import net.minecraftforge.items.ItemStackHandler;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.PathfinderMob;
@@ -26,23 +12,21 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.furtitwo.createstuffadditions.world.inventory.BrassDroneGUIMenu;
+import net.furtitwo.createstuffadditions.world.inventory.ModuleInventory;
+import net.furtitwo.createstuffadditions.world.inventory.ModuleMenuProvider;
 import net.furtitwo.createstuffadditions.logic.drone.MagnetModule;
 
-import io.netty.buffer.Unpooled;
-
-public class MagnetModuleEntity extends PathfinderMob {
+public class MagnetModuleEntity extends PathfinderMob implements InventoryModuleEntity {
 	public MagnetModuleEntity(EntityType<MagnetModuleEntity> type, Level world) {
 		super(type, world);
 		xpReward = 0;
@@ -79,7 +63,6 @@ public class MagnetModuleEntity extends PathfinderMob {
 		Level world = this.level();
 		Entity entity = this;
 		Entity sourceentity = damagesource.getEntity();
-		Entity immediatesourceentity = damagesource.getDirectEntity();
 
 		MagnetModule.INSTANCE.onHurt(world, x, y, z, entity, sourceentity);
 		if (damagesource.getDirectEntity() instanceof Player)
@@ -91,30 +74,18 @@ public class MagnetModuleEntity extends PathfinderMob {
 		return false;
 	}
 
-	private final ItemStackHandler inventory = new ItemStackHandler(3) {
-		@Override
-		public int getSlotLimit(int slot) {
-			return 64;
-		}
-	};
-	private final CombinedInvWrapper combined = new CombinedInvWrapper(inventory, new EntityHandsInvWrapper(this), new EntityArmorInvWrapper(this));
-
-	public CombinedInvWrapper getCombinedInventory() {
-		return combined;
-	}
+	private final ModuleInventory inventory = new ModuleInventory(3);
 
 	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
-		if (capability == ForgeCapabilities.ITEM_HANDLER && side == null)
-			return LazyOptional.of(() -> combined).cast();
-		return super.getCapability(capability, side);
+	public ModuleInventory getModuleInventory() {
+		return inventory;
 	}
 
 	@Override
 	protected void dropEquipment() {
 		super.dropEquipment();
-		for (int i = 0; i < inventory.getSlots(); ++i) {
-			ItemStack itemstack = inventory.getStackInSlot(i);
+		for (int i = 0; i < inventory.getContainerSize(); ++i) {
+			ItemStack itemstack = inventory.getItem(i);
 			if (!itemstack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemstack)) {
 				this.spawnAtLocation(itemstack);
 			}
@@ -136,29 +107,9 @@ public class MagnetModuleEntity extends PathfinderMob {
 
 	@Override
 	public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
-		ItemStack itemstack = sourceentity.getItemInHand(hand);
 		InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
-		if (sourceentity instanceof ServerPlayer serverPlayer) {
-			NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
-				@Override
-				public Component getDisplayName() {
-					return Component.literal("Magnet Module");
-				}
-
-				@Override
-				public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-					FriendlyByteBuf packetBuffer = new FriendlyByteBuf(Unpooled.buffer());
-					packetBuffer.writeBlockPos(sourceentity.blockPosition());
-					packetBuffer.writeByte(0);
-					packetBuffer.writeVarInt(MagnetModuleEntity.this.getId());
-					return new BrassDroneGUIMenu(id, inventory, packetBuffer);
-				}
-			}, buf -> {
-				buf.writeBlockPos(sourceentity.blockPosition());
-				buf.writeByte(0);
-				buf.writeVarInt(this.getId());
-			});
-		}
+		if (sourceentity instanceof ServerPlayer serverPlayer)
+			ModuleMenuProvider.open(serverPlayer, this, Component.literal("Magnet Module"), BrassDroneGUIMenu::new);
 		super.mobInteract(sourceentity, hand);
 		return retval;
 	}

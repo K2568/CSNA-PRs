@@ -2,9 +2,8 @@ package net.furtitwo.createstuffadditions.client.renderer.entity;
 
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvType;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +40,7 @@ public class LiftedBlockRenderer extends HumanoidMobRenderer<LiftedBlockEntity, 
 		this.addLayer(new BlocksLayer<>(this));
 	}
 
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public static class BlocksLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 		private static Vec3 smoothed = Vec3.ZERO;
 
@@ -100,8 +99,10 @@ public class LiftedBlockRenderer extends HumanoidMobRenderer<LiftedBlockEntity, 
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.level == null)
 				return;
+			// PORT: Forge overload (ModelData, RenderType) -> vanilla 1.20.1 signature. Indigo (FRAPI) hooks this method, so FabricBakedModel
+			// blocks (Create connected textures...) still render through it.
 			minecraft.getBlockRenderer().getModelRenderer().tesselateBlock(minecraft.level, minecraft.getBlockRenderer().getBlockModel(blockState), blockState, blockPos, pose, source.getBuffer(net.minecraft.client.renderer.RenderType.cutout()),
-					false, minecraft.level.random, blockState.getSeed(liftedBlock.getStartPos()), OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+					false, minecraft.level.random, blockState.getSeed(liftedBlock.getStartPos()), OverlayTexture.NO_OVERLAY);
 		}
 	}
 

@@ -12,7 +12,7 @@
       "item": "create:cogwheel"
     },
     "2": {
-      "tag": "forge:ingots/brass"
+      "tag": "c:brass_ingots"
     },
     "3": {
       "item": "create:encased_fan"

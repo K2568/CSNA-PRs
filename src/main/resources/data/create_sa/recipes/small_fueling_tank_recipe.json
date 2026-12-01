@@ -7,7 +7,7 @@
   ],
   "key": {
     "0": {
-      "tag": "forge:plates/obsidian"
+      "tag": "c:obsidian_plates"
     },
     "1": {
       "item": "create:fluid_tank"

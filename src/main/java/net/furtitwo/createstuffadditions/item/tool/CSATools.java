@@ -1,12 +1,12 @@
 package net.furtitwo.createstuffadditions.item.tool;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraftforge.common.ForgeMod;
+import com.jamieswhiteshirt.reachentityattributes.ReachEntityAttributes;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import java.util.UUID;
@@ -30,6 +30,9 @@ import java.util.List;
 /**
  * Generic tools: one class per vanilla tool type, configured by a {@link Tier}, attack stats and a {@link ToolBehaviour}.
  * Replaces the 27 MCreator tool classes that only differed by these values.
+ * PORT-TODO: the blazing tool models used Forge's item_layers loader to draw their *_glow layer fullbright; on Fabric they
+ * are plain item/handheld models, so the glow layer is lit like the rest of the item (no emissive item layer on 1.20.1
+ * without a custom model loader; Porting-Lib's porting_lib:item_layers does not resolve the handheld parent transforms).
  */
 public final class CSATools {
 	/**
@@ -68,7 +71,8 @@ public final class CSATools {
 	private static Multimap<Attribute, AttributeModifier> attributes(Tier tier, float damage, float attackSpeed, double reachBonus) {
 		ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
 		if (reachBonus != 0)
-			builder.put(ForgeMod.BLOCK_REACH.get(), new AttributeModifier(REACH_UUID, "Tool modifier", reachBonus, AttributeModifier.Operation.ADDITION));
+			// PORT: Forge ForgeMod.BLOCK_REACH -> reach-entity-attributes REACH (bonus added to the 4.5 / 5 block reach, same as Porting-Lib BLOCK_REACH)
+			builder.put(ReachEntityAttributes.REACH, new AttributeModifier(REACH_UUID, "Tool modifier", reachBonus, AttributeModifier.Operation.ADDITION));
 		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE, "Tool modifier", damage + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADDITION));
 		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED, "Tool modifier", attackSpeed, AttributeModifier.Operation.ADDITION));
 		return builder.build();

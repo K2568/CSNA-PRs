@@ -1,4 +1,4 @@
-package net.furtitwo.createstuffadditions.compat.curios;
+package net.furtitwo.createstuffadditions.compat.accessories;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -6,7 +6,6 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,23 +20,23 @@ import net.furtitwo.createstuffadditions.item.CuriosJetpackItem;
 
 import net.createmod.catnip.animation.AnimationTickHolder;
 
-import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
-import top.theillusivec4.curios.api.client.ICurioRenderer;
+import io.wispforest.accessories.api.client.AccessoriesRendererRegistry;
+import io.wispforest.accessories.api.client.AccessoryRenderer;
+import io.wispforest.accessories.api.slot.SlotReference;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-/** Client half of the Curios compat. Only loaded on the client when Curios is present. */
-final class CuriosClientCompat {
-	private CuriosClientCompat() {
+/** Client half of the Accessories compat. Only loaded on the client when Accessories is present. */
+final class AccessoriesClientCompat {
+	private AccessoriesClientCompat() {
 	}
 
 	static void registerRenderers() {
-		CuriosRendererRegistry.register(CreateSaModItems.CURIOS_JETPACK.get(), JetpackRenderer::new);
+		AccessoriesRendererRegistry.registerRenderer(CreateSaModItems.CURIOS_JETPACK.get(), JetpackRenderer::new);
 	}
 
 	/** Back jetpack model (8 texture frames cycling while flying) plus its propeller and cog partials. */
-	private static final class JetpackRenderer implements ICurioRenderer {
+	private static final class JetpackRenderer implements AccessoryRenderer {
 		private static final int FRAMES = 8;
 		private static final ResourceLocation[] TEXTURES = new ResourceLocation[FRAMES];
 
@@ -53,17 +52,19 @@ final class CuriosClientCompat {
 		}
 
 		@Override
-		public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext slotContext, PoseStack ms, RenderLayerParent<T, M> parent, MultiBufferSource buffer, int light,
+		public <M extends LivingEntity> void render(ItemStack stack, SlotReference reference, PoseStack ms, EntityModel<M> parentModel, MultiBufferSource buffer, int light,
 				float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-			if (!(parent.getModel() instanceof HumanoidModel<?> humanoid) || !(stack.getItem() instanceof CuriosJetpackItem item))
+			if (!(parentModel instanceof HumanoidModel<?> humanoid) || !(stack.getItem() instanceof CuriosJetpackItem item))
 				return;
-			// Follows the body pose (crouching, swimming) instead of the old translate/rotateIfSneaking
+			LivingEntity entity = reference.entity();
+			// Follows the body pose (crouching, swimming) by copying the body part, like the Curios renderer did
+			// (equivalent to AccessoryRenderer.followBodyRotations + translateToChest for this full-body model)
 			model.body.copyFrom(humanoid.body);
 			boolean flying = item.hasFuel(stack) && FuelStorage.isFlying(stack);
-			int frame = flying ? (int) AnimationTickHolder.getRenderTime(slotContext.entity().level()) % FRAMES : 0;
+			int frame = flying ? (int) AnimationTickHolder.getRenderTime(entity.level()) % FRAMES : 0;
 			RenderType type = RenderType.armorCutoutNoCull(TEXTURES[frame]);
 			model.renderToBuffer(ms, ItemRenderer.getArmorFoilBuffer(buffer, type, false, stack.hasFoil()), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-			FuelableChestplateLayer.renderBack(ms, buffer, light, slotContext.entity(), humanoid, stack, item, ChestplateVisuals::curiosJetpack);
+			FuelableChestplateLayer.renderBack(ms, buffer, light, entity, humanoid, stack, item, ChestplateVisuals::curiosJetpack);
 		}
 	}
 }

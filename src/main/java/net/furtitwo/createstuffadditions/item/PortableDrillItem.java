@@ -1,16 +1,15 @@
 
 package net.furtitwo.createstuffadditions.item;
 
-import javax.annotation.Nullable;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import org.jetbrains.annotations.Nullable;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+import io.github.fabricators_of_create.porting_lib.item.EntitySwingListenerItem;
+import io.github.fabricators_of_create.porting_lib.tool.ToolAction;
+import io.github.fabricators_of_create.porting_lib.tool.ToolActions;
+import io.github.fabricators_of_create.porting_lib.tool.addons.ToolActionItem;
 
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
@@ -40,16 +39,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.furtitwo.createstuffadditions.logic.tool.PortableDrill;
 import net.furtitwo.createstuffadditions.util.TooltipLines;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
-import net.furtitwo.createstuffadditions.client.renderer.item.PortableDrillItemRenderer;
-import net.furtitwo.createstuffadditions.init.CreateSaModItems;
+import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import java.util.function.Consumer;
 import java.util.List;
 
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
-
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
-public class PortableDrillItem extends TieredItem {
+// PORT: the empty Forge @Mod.EventBusSubscriber (no handlers) was dropped.
+public class PortableDrillItem extends TieredItem implements ToolActionItem, EntitySwingListenerItem {
 	private static final Tier TOOL_TIER = new Tier() {
 		@Override
 		public int getUses() {
@@ -101,11 +96,23 @@ public class PortableDrillItem extends TieredItem {
 				Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", -2.8, AttributeModifier.Operation.ADDITION));
 	}
 
+	/** PORT: Forge IForgeItem#isCorrectToolForDrops(ItemStack, BlockState) -> Fabric API FabricItem#isSuitableFor (same contract). */
 	@Override
-	public boolean isCorrectToolForDrops(ItemStack itemstack, BlockState blockstate) {
+	public boolean isSuitableFor(ItemStack itemstack, BlockState blockstate) {
 		return !blockstate.is(BlockTags.NEEDS_DIAMOND_TOOL);
 	}
 
+	/** Stack-less vanilla variant, for callers that skip the Fabric hook. */
+	@Override
+	public boolean isCorrectToolForDrops(BlockState blockstate) {
+		return !blockstate.is(BlockTags.NEEDS_DIAMOND_TOOL);
+	}
+
+	/**
+	 * PORT: Forge ToolActions -> Porting-Lib tool_actions (ToolActionItem). Porting-Lib's mixins honour them for sword
+	 * sweep, shield block, shears, etc.; axe strip / shovel flatten / hoe till still only run from the vanilla tool classes'
+	 * useOn, exactly like on Forge (a TieredItem has no useOn), so the drill never did those.
+	 */
 	@Override
 	public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
 		return ToolActions.DEFAULT_AXE_ACTIONS.contains(toolAction) || ToolActions.DEFAULT_HOE_ACTIONS.contains(toolAction) || ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(toolAction) || ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(toolAction)
@@ -146,16 +153,12 @@ public class PortableDrillItem extends TieredItem {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		Level world = tooltipLevel;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		int fuel = 0;
-		int water = 0;
-		if (handler != null) {
-			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-			water = Math.round(handler.getFluidInTank(1).getAmount() * 0.1f);
-		}
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage (mB, tank 0 = lava, tank 1 = water)
+		int fuel = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
+		int water = Math.round(FuelStorage.amount(stack, 1) * 0.1f);
 		int max = world != null ? (int) Math.round(CreateSaModVariables.MapVariables.get(world).gadgetCapacity) : 1600;
 		if (Screen.hasShiftDown()) {
 			list.add(Component.translatable("item_desc.holdshift"));
@@ -171,16 +174,14 @@ public class PortableDrillItem extends TieredItem {
 		super.appendHoverText(stack, tooltipLevel, list, flag);
 	}
 
+	/** PORT: Forge IForgeItem#onEntitySwing -> Porting-Lib EntitySwingListenerItem; true cancels the arm swing, as on Forge. */
 	@Override
 	public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
 		return true;
 	}
 
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new PortableDrillItemRenderer()));
-	}
+	// PORT: Forge initializeClient(SimpleCustomRenderer BEWLR) removed: the client entrypoint registers PortableDrillItemRenderer
+	// for this item (BuiltinItemRendererRegistry), see the unit's entrypoint hooks.
 
 	@Override
 	public void inventoryTick(ItemStack itemstack, Level world, Entity entity, int slot, boolean selected) {

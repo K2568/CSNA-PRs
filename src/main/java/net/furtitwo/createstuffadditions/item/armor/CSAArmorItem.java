@@ -1,8 +1,8 @@
 package net.furtitwo.createstuffadditions.item.armor;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -16,6 +16,8 @@ import net.furtitwo.createstuffadditions.item.ShiftTooltip;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.fabricators_of_create.porting_lib.item.ArmorTextureItem;
+
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
@@ -24,7 +26,7 @@ import java.util.function.Supplier;
  * Generic armour piece (brass, copper, zinc and slime sets). Replaces the per-set MCreator classes with their
  * Helmet/Chestplate/Leggings/Boots inner classes.
  */
-public class CSAArmorItem extends ArmorItem {
+public class CSAArmorItem extends ArmorItem implements PiglinNeutralArmor, ArmorTextureItem {
 	private final boolean piglinNeutral;
 	@Nullable
 	private final String descKey;
@@ -43,9 +45,21 @@ public class CSAArmorItem extends ArmorItem {
 		this(material, type, durabilityMultiplier, piglinNeutral, null, null);
 	}
 
+	/** PORT: Forge IForgeItem override -> {@link PiglinNeutralArmor}, read by mixins.items.PiglinAiMixin. */
 	@Override
 	public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
 		return piglinNeutral;
+	}
+
+	/**
+	 * PORT: the materials are named {@code create_sa:<set>}. Vanilla HumanoidArmorLayer builds
+	 * {@code textures/models/armor/create_sa:<set>_layer_N.png}, an invalid id (Forge parsed the namespace itself).
+	 * Implementing Porting-Lib's ArmorTextureItem routes rendering through its ClientHooks.getArmorResource, which splits
+	 * the namespace like Forge did; null keeps that default {@code create_sa:textures/models/armor/<set>_layer_N.png}.
+	 */
+	@Override
+	public @Nullable String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+		return null;
 	}
 
 	@Override

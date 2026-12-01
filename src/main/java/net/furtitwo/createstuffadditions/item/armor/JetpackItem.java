@@ -2,7 +2,6 @@ package net.furtitwo.createstuffadditions.item.armor;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -31,7 +30,7 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * Jetpack chestplate. One flight model for every tier; tiers only change {@link Stats} and, when needed, override a hook.
- * Flight is toggled by the SPACE key, stored as {@code CsaFlying} in the player's persistent data on both sides.
+ * Flight is toggled by the SPACE key, stored as {@code CsaFlying} in the player's custom data (Forge persistent data) on both sides.
  */
 public abstract class JetpackItem extends FuelableChestplateItem {
 	public static final String FLYING_KEY = "CsaFlying";
@@ -52,7 +51,8 @@ public abstract class JetpackItem extends FuelableChestplateItem {
 	}
 
 	public static boolean wantsToFly(Player player) {
-		return player.getPersistentData().getBoolean(FLYING_KEY);
+		// PORT: Forge getPersistentData() -> Porting-Lib EntityExtensions#getCustomData() (same store as logic.control.KeyActions)
+		return player.getCustomData().getBoolean(FLYING_KEY);
 	}
 
 	@Override
@@ -155,7 +155,7 @@ public abstract class JetpackItem extends FuelableChestplateItem {
 		return CreateSaModEnchantments.level(stack, CreateSaModEnchantments.ABOVE_THE_CLOUDS) != 0;
 	}
 
-	/** True when a block lies at most {@code maxHeight} blocks below the player, in the world or on a Sable structure. */
+	/** True when a block lies at most {@code maxHeight} blocks below the player, in the world (no Sable on 1.20.1). */
 	private static boolean isWithinHeight(Level level, Player player, int maxHeight) {
 		for (int depth = 1; depth <= maxHeight; depth++) {
 			if (!level.isEmptyBlock(BlockPos.containing(player.getX(), player.getY() - depth, player.getZ())))

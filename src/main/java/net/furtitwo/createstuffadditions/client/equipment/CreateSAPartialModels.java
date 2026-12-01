@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Moving parts of the powered chestplates, rendered like Create's backtank cogs.
- * Must be class-loaded before model loading ({@link #init()} from the client mod constructor) so Flywheel registers them.
+ * Must be class-loaded before model loading ({@link #init()} from {@code CreateSaClient#onInitializeClient}) so Flywheel registers them.
  * Replaces the old {@code propeller_render_prop} block whose blockstates only existed to carry these models.
  */
 public final class CreateSAPartialModels {

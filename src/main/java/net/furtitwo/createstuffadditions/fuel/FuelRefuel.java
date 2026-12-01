@@ -1,9 +1,6 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -13,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+
+import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -35,12 +34,12 @@ public final class FuelRefuel {
 
 	/**
 	 * mB of lava-equivalent fuel one item gives: 10 mB per 200 ticks of burn time.
-	 * Uses {@link ForgeHooks#getBurnTime}: on Forge 1.20.1 {@code ItemStack#getBurnTime} only asks the item's own
-	 * override and returns -1 for every vanilla fuel (coal, lava bucket...).
+	 * PORT: {@code ForgeHooks.getBurnTime} -> Fabric {@link FuelRegistry}, which holds the vanilla furnace fuels
+	 * plus the ones other mods register. Per-stack burn times (Forge {@code IForgeItem#getBurnTime}) do not exist on Fabric.
 	 */
 	public static int burnValueMb(ItemStack stack) {
-		int burnTime = ForgeHooks.getBurnTime(stack, null);
-		return burnTime <= 0 ? 0 : (int) Math.round(burnTime * 0.005) * FuelStorage.MB_PER_UNIT;
+		Integer burnTime = stack.isEmpty() ? null : FuelRegistry.INSTANCE.get(stack.getItem());
+		return burnTime == null || burnTime <= 0 ? 0 : (int) Math.round(burnTime * 0.005) * FuelStorage.MB_PER_UNIT;
 	}
 
 	/** mB of water one item gives, or 0. */
@@ -74,18 +73,18 @@ public final class FuelRefuel {
 			return new Source(FuelType.Resource.WATER, water, waterRemainder(stack), SoundEvents.BUCKET_EMPTY);
 		int fuel = burnValueMb(stack);
 		if (acceptsFuel && fuel > 0)
-			return new Source(FuelType.Resource.LAVA, fuel, stack.getCraftingRemainingItem(), SoundEvents.FIRE_EXTINGUISH);
+			// PORT: Forge ItemStack#getCraftingRemainingItem -> Fabric FabricItemStack#getRecipeRemainder (interface-injected)
+			return new Source(FuelType.Resource.LAVA, fuel, stack.getRecipeRemainder(), SoundEvents.FIRE_EXTINGUISH);
 		return null;
 	}
 
 	/** Free space, in mB, of the tank of {@code target} that accepts {@code resource} (0 if none). */
 	public static int space(ItemStack target, FuelType.Resource resource) {
-		IFluidHandlerItem handler = FuelStorage.handler(target);
+		CustomFluidHandlerItemStack handler = FuelStorage.handler(target);
 		if (handler == null)
 			return 0;
-		FluidStack probe = new FluidStack(resource.fluid, 1);
 		for (int tank = 0; tank < handler.getTanks(); tank++)
-			if (handler.isFluidValid(tank, probe))
+			if (handler.isFluidValid(tank, resource.fluid))
 				return handler.getTankCapacity(tank) - handler.getFluidInTank(tank).getAmount();
 		return 0;
 	}
@@ -112,6 +111,15 @@ public final class FuelRefuel {
 	}
 
 	/**
+	 * PORT: Forge {@code ItemHandlerHelper.giveItemToPlayer} -> vanilla {@code Inventory#placeItemBackInInventory},
+	 * which also drops what does not fit (without the pickup sound of the Forge helper).
+	 */
+	public static void giveToPlayer(Player player, ItemStack stack) {
+		if (!stack.isEmpty())
+			player.getInventory().placeItemBackInInventory(stack);
+	}
+
+	/**
 	 * Right-click of the cursor stack onto {@code target} in an inventory: one item, or with {@code all} (CTRL held)
 	 * as many as the tank can take. Returns false (letting vanilla swap the stacks) when nothing was inserted.
 	 */
@@ -129,7 +137,7 @@ public final class FuelRefuel {
 			if (emptied && count <= containers.getMaxStackSize())
 				access.set(containers);
 			else
-				ItemHandlerHelper.giveItemToPlayer(player, containers);
+				giveToPlayer(player, containers);
 		}
 		player.playSound(what.sound(), 0.8f, 0.8f + player.level().getRandom().nextFloat() * 0.1f);
 		return true;

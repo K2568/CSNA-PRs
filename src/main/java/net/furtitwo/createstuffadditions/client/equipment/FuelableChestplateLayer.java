@@ -4,15 +4,11 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import net.furtitwo.createstuffadditions.item.armor.FuelableChestplateItem;
@@ -20,9 +16,7 @@ import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
 import net.createmod.catnip.animation.AnimationTickHolder;
 
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraft.world.entity.EntityType;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -49,7 +43,7 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 		renderBack(ms, buffer, light, entity, model, stack, item, visual.back());
 	}
 
-	/** Renders {@code back} at the back anchor of {@code model}'s body. Also used by the Curios back jetpack renderer. */
+	/** Renders {@code back} at the back anchor of {@code model}'s body. Also used by the Accessories back jetpack renderer. */
 	public static void renderBack(PoseStack ms, MultiBufferSource buffer, int light, LivingEntity entity, HumanoidModel<?> model, ItemStack stack, FuelableChestplateItem item, ChestplateVisual.PartialRenderer back) {
 		boolean fueled = item.hasFuel(stack);
 		boolean flying = fueled && FuelStorage.isFlying(stack);
@@ -68,26 +62,18 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 		return -0.5f - 8f * FuelStorage.fillRatio(stack, item.getFuelType(), item.getDisplayCapacity(entity.level()));
 	}
 
+	/**
+	 * Adds the layer to the player skins and to every humanoid entity renderer.
+	 * PORT: Forge's {@code EntityRenderersEvent.AddLayers} -> {@link LivingEntityFeatureRendererRegistrationCallback}, which Fabric fires
+	 * for every living entity renderer (player skins included) each time the renderers are rebuilt on resource reload.
+	 */
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	/** Adds the layer to the player skins and to every humanoid entity renderer. */
-	public static void registerOnAll(EntityRenderersEvent.AddLayers event) {
-		for (String skin : event.getSkins())
-			registerOn(event.getSkin(skin));
-		for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
-			EntityRenderer<?> renderer;
-			try {
-				renderer = event.getRenderer((EntityType) type);
-			} catch (ClassCastException e) {
-				continue;
-			}
-			if (renderer != null)
-				registerOn(renderer);
-		}
-	}
-
-	@SuppressWarnings({"rawtypes", "unchecked"})
-	private static void registerOn(EntityRenderer<?> renderer) {
-		if (renderer instanceof LivingEntityRenderer living && living.getModel() instanceof HumanoidModel)
-			living.addLayer(new FuelableChestplateLayer<>(living));
+	public static void register() {
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
+			// Renderers are rebuilt on resource reload: drop the models baked from the previous EntityModelSet
+			ArmorModelCache.clear();
+			if (renderer.getModel() instanceof HumanoidModel)
+				helper.register(new FuelableChestplateLayer<>((RenderLayerParent) renderer));
+		});
 	}
 }

@@ -22,15 +22,18 @@ import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.fabricators_of_create.porting_lib.item.EquipmentItem;
+
 import java.util.List;
 
 /**
- * Steam jetpack worn in the Curios "back" slot, so the chest slot stays free for real armour.
- * Same flight model and stats as the brass jetpack. The item itself never references Curios: the curio behaviour
- * (tick, renderer) is attached by {@code compat.curios} only when Curios is loaded, and the item is only craftable then.
+ * Steam jetpack worn in the Accessories "back" slot (Curios on Forge), so the chest slot stays free for real armour.
+ * Same flight model and stats as the brass jetpack. The item itself never references Accessories: the accessory behaviour
+ * (tick, renderer) is attached by {@code compat.accessories} only when Accessories is loaded, and the item is only craftable then.
  * It can never be worn as a chestplate (no chest slot, no armour attributes).
+ * PORT: class name and item id {@code curios_jetpack} kept so worlds and recipes stay compatible.
  */
-public class CuriosJetpackItem extends JetpackItem {
+public class CuriosJetpackItem extends JetpackItem implements EquipmentItem {
 	public static final String TEXTURE_PREFIX = "create_sa:textures/entities/curios_jetpack/curios_jetpack_";
 	private static final ResourceLocation TEXTURE = new ResourceLocation(TEXTURE_PREFIX + "1.png");
 
@@ -38,12 +41,22 @@ public class CuriosJetpackItem extends JetpackItem {
 		super(CSAArmorMaterials.BRASS_JETPACK, new Item.Properties(), FuelType.STEAM, "curios_jetpack", false, BrassJetpackItem.STATS);
 	}
 
-	/** Called every tick by the Curios back slot on both sides, like {@code inventoryTick} for a worn chestplate. */
+	/** Called every tick by the Accessories back slot on both sides, like {@code inventoryTick} for a worn chestplate. */
 	public void tickInCurioSlot(ItemStack stack, Player player) {
 		tickWorn(stack, player.level(), player);
 	}
 
-	/** Main hand: the chest armour slot refuses it ({@code canEquip}) and right-click / dispensers never put it there. */
+	/** Same as {@link #tickInCurioSlot}, named after the Fabric accessory API. */
+	public void tickInAccessorySlot(ItemStack stack, Player player) {
+		tickInCurioSlot(stack, player);
+	}
+
+	/**
+	 * Main hand: the chest armour slot refuses it ({@code canEquip}) and right-click / dispensers never put it there.
+	 * PORT: Forge IForgeItem#getEquipmentSlot(ItemStack) -> Porting-Lib EquipmentItem (its mixin on
+	 * LivingEntity#getEquipmentSlotForItem). The no-arg ArmorItem#getEquipmentSlot() still says CHEST, so chest
+	 * enchantments keep applying, as on Forge.
+	 */
 	@Override
 	public @Nullable EquipmentSlot getEquipmentSlot(ItemStack stack) {
 		return EquipmentSlot.MAINHAND;

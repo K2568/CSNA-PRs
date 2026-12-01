@@ -1,8 +1,6 @@
 package net.furtitwo.createstuffadditions.logic.drone;
 
 import net.furtitwo.createstuffadditions.util.StackData;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
@@ -19,9 +17,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 import net.furtitwo.createstuffadditions.entity.BrassDroneEntity;
+import net.furtitwo.createstuffadditions.entity.InventoryModuleEntity;
 
 import javax.annotation.Nullable;
 
@@ -54,7 +54,7 @@ public abstract class DroneModule {
 	protected abstract void onMountedTick(LevelAccessor world, Entity module, BrassDroneEntity drone);
 
 	public static void onInitialSpawn(Entity module) {
-		module.getPersistentData().putBoolean("tagActive", false);
+		DroneCommon.persistentData(module).putBoolean("tagActive", false);
 	}
 
 	public final void onTick(LevelAccessor world, Entity module) {
@@ -110,7 +110,7 @@ public abstract class DroneModule {
 		if (!(world instanceof ServerLevel level))
 			return;
 		spawnItem(level, x, y, z, new ItemStack(component.get()));
-		IItemHandlerModifiable inventory = inventoryOf(module);
+		Container inventory = inventoryOf(module);
 		for (int slot = 0; slot < slots; slot++)
 			spawnItem(level, x, y, z, slotStack(inventory, slot).copy());
 	}
@@ -126,7 +126,7 @@ public abstract class DroneModule {
 		Vec3 center = collectAtBlockCenter
 				? new Vec3(Math.floor(module.getX()) + 0.5, Math.floor(module.getY()) - 1 + 0.5, Math.floor(module.getZ()) + 0.5)
 				: new Vec3(module.getX(), module.getY() - 1, module.getZ());
-		IItemHandlerModifiable inventory = inventoryOf(module);
+		Container inventory = inventoryOf(module);
 		for (Entity found : entitiesAround(world, center, 0.5)) {
 			if (!(found instanceof ItemEntity itemEntity))
 				continue;
@@ -137,7 +137,7 @@ public abstract class DroneModule {
 					if (inventory != null) {
 						ItemStack merged = picked.copy();
 						merged.setCount(current.getCount() + picked.getCount());
-						inventory.setStackInSlot(slot, merged);
+						inventory.setItem(slot, merged);
 					}
 					if (!found.level().isClientSide())
 						found.discard();
@@ -148,12 +148,12 @@ public abstract class DroneModule {
 	}
 
 	@Nullable
-	private static IItemHandlerModifiable inventoryOf(Entity module) {
-		return module.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) instanceof IItemHandlerModifiable handler ? handler : null;
+	private static Container inventoryOf(Entity module) {
+		return module instanceof InventoryModuleEntity holder ? holder.getModuleInventory() : null;
 	}
 
-	private static ItemStack slotStack(@Nullable IItemHandlerModifiable inventory, int slot) {
-		return inventory != null ? inventory.getStackInSlot(slot) : ItemStack.EMPTY;
+	private static ItemStack slotStack(@Nullable Container inventory, int slot) {
+		return inventory != null && slot < inventory.getContainerSize() ? inventory.getItem(slot) : ItemStack.EMPTY;
 	}
 
 	/** Entities whose bounding box touches a cube of half-size {@code radius} around {@code center}, nearest first. */
@@ -187,7 +187,7 @@ public abstract class DroneModule {
 	 */
 	@Nullable
 	protected static Controller activeController(BrassDroneEntity drone) {
-		if (drone.getPersistentData().getBoolean("tagStatic"))
+		if (DroneCommon.persistentData(drone).getBoolean("tagStatic"))
 			return null;
 		LivingEntity owner = drone.getOwner();
 		if (owner == null)

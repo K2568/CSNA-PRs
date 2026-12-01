@@ -1,8 +1,4 @@
-
 package net.furtitwo.createstuffadditions.entity;
-
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.EntityHitResult;
@@ -26,7 +22,6 @@ import net.furtitwo.createstuffadditions.init.CreateSaModEntities;
 
 import javax.annotation.Nullable;
 
-@OnlyIn(value = Dist.CLIENT, _interface = ItemSupplier.class)
 public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier {
 	public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.AIR);
 
@@ -43,7 +38,6 @@ public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public ItemStack getItem() {
 		return PROJECTILE_ITEM;
 	}

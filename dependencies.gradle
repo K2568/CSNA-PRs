@@ -1,23 +1,88 @@
+// Repositories: one exclusiveContent block per group, like Create Fabric's build.gradle.kts
 repositories {
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
-    exclusiveContent { // Curios: optional accessory slots (Curios jetpack in the back slot)
-        forRepository { maven { url = "https://maven.theillusivec4.top/" } }
-        filter { includeGroup("top.theillusivec4.curios") }
+    exclusiveContent { // Parchment mappings
+        forRepository { maven { name = "ParchmentMC"; url = "https://maven.parchmentmc.org" } }
+        filter { includeGroup("org.parchmentmc.data") }
     }
+    exclusiveContent { // Create Fabric, Registrate Fabric, milk-lib
+        forRepository { maven { name = "devOS snapshots"; url = "https://mvn.devos.one/snapshots/" } }
+        filter {
+            includeGroup("com.simibubi.create")
+            includeGroup("com.tterrag.registrate_fabric")
+            includeGroup("io.github.tropheusj")
+        }
+    }
+    exclusiveContent { // Porting-Lib
+        forRepository { maven { name = "devOS releases"; url = "https://mvn.devos.one/releases/" } }
+        filter { includeGroupAndSubgroups("io.github.fabricators_of_create") }
+    }
+    exclusiveContent { // Flywheel, Ponder
+        forRepository { maven { name = "createmod"; url = "https://maven.createmod.net/" } }
+        filter {
+            includeGroup("dev.engine-room.flywheel")
+            includeGroup("dev.engine-room.vanillin")
+            includeGroup("net.createmod.ponder")
+        }
+    }
+    exclusiveContent { // Forge Config API Port
+        forRepository { maven { name = "Fuzs"; url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" } }
+        filter { includeGroup("fuzs.forgeconfigapiport") }
+    }
+    exclusiveContent { // Reach Entity Attributes
+        forRepository { maven { name = "JamiesWhiteShirt"; url = "https://maven.jamieswhiteshirt.com/libs-release" } }
+        filter { includeGroup("com.jamieswhiteshirt") }
+    }
+    exclusiveContent { // Accessories (optional, replaces Curios) + endec
+        forRepository { maven { name = "wispforest"; url = "https://maven.wispforest.io/releases/" } }
+        filter { includeGroupAndSubgroups("io.wispforest") }
+    }
+    exclusiveContent { // Accessories transitive (Sinytra / su5ed artifacts)
+        forRepository { maven { name = "su5ed"; url = "https://maven.su5ed.dev/releases/" } }
+        filter {
+            includeGroupAndSubgroups("dev.su5ed")
+            includeGroupAndSubgroups("org.sinytra")
+        }
+    }
+    exclusiveContent { // cloth-config (Accessories runtime dependency)
+        forRepository { maven { name = "shedaniel"; url = "https://maven.shedaniel.me/" } }
+        filter {
+            includeGroupAndSubgroups("me.shedaniel")
+            includeGroup("dev.architectury")
+        }
+    }
+    maven { name = "TerraformersMC"; url = "https://maven.terraformersmc.com/releases/" } // ModMenu (optional cloth-config dep)
+    mavenCentral()
+}
+
+// Ponder pulls flywheel-fabric-api 1.0.0, whose classes are already inside the full Flywheel jar (duplicate classes)
+configurations.configureEach {
+    exclude group: "dev.engine-room.flywheel", module: "flywheel-fabric-api-1.20.1"
 }
 
 dependencies {
-    modImplementation("com.simibubi.create:create-1.20.1:6.0.6-150:slim") { transitive = false }
-    modImplementation("net.createmod.ponder:Ponder-Forge-1.20.1:1.0.80")
-    modCompileOnly("dev.engine-room.flywheel:flywheel-forge-api-1.20.1:1.0.4")
-    modRuntimeOnly("dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.4")
-    modImplementation("com.tterrag.registrate:Registrate:MC1.20-1.3.3")
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
-    implementation("io.github.llamalad7:mixinextras-forge:0.4.1")
-    // Optional Curios compat: compiled against the API only, classes are loaded only when Curios is present
-    modCompileOnly("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api")
-    // Test with Curios in the dev run only: ./gradlew runClient -PwithCurios (never shipped)
-    if (project.hasProperty("withCurios"))
-        modRuntimeOnly("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1")
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${project.minecraft_version}:${project.parchment_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Create Fabric: pulls Flywheel, Ponder, Registrate, Porting-Lib, Forge Config API Port,
+    // milk-lib and reach-entity-attributes transitively.
+    modImplementation("com.simibubi.create:create-fabric:${project.create_version}")
+
+    // Declared explicitly because the mod code uses them directly (versions aligned with Create Fabric).
+    modImplementation("dev.engine-room.flywheel:flywheel-fabric-${project.minecraft_version}:${project.flywheel_version}")
+    modImplementation("net.createmod.ponder:Ponder-Fabric-${project.minecraft_version}:${project.ponder_version}")
+    modImplementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_port_version}")
+    modImplementation("com.jamieswhiteshirt:reach-entity-attributes:${project.reach_entity_attributes_version}")
+
+    // MixinExtras (@ModifyReturnValue) is bundled with Fabric Loader 0.15+: no extra dependency.
+
+    // Optional Accessories compat (replaces Curios): compiled against it, loaded only when present.
+    modCompileOnly("io.wispforest:accessories-fabric:${project.accessories_version}") { transitive = false }
+    // Test with Accessories in the dev run only: ./gradlew runClient -PwithAccessories (never shipped)
+    if (project.hasProperty("withAccessories"))
+        modLocalRuntime("io.wispforest:accessories-fabric:${project.accessories_version}")
 }

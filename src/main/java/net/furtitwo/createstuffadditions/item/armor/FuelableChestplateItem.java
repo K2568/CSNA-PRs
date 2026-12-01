@@ -1,7 +1,6 @@
 package net.furtitwo.createstuffadditions.item.armor;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +27,8 @@ import net.furtitwo.createstuffadditions.util.TooltipLines;
 
 import org.jetbrains.annotations.Nullable;
 
+import io.github.fabricators_of_create.porting_lib.item.ArmorTextureItem;
+
 import java.util.List;
 
 /**
@@ -35,7 +36,7 @@ import java.util.List;
  * Armour material / bar/ tooltip / refuelling / update tick only while worn.
  * Per-tick doesn't affect ItemStack, so not resynced every tick.
  */
-public abstract class FuelableChestplateItem extends ArmorItem implements FuelableItem {
+public abstract class FuelableChestplateItem extends ArmorItem implements FuelableItem, PiglinNeutralArmor, ArmorTextureItem {
 	/** mB drained from every used tank each time the item works. */
 	public static final int DRAIN_MB = 10;
 
@@ -73,11 +74,10 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 			tickWorn(stack, level, player);
 	}
 
-	/** Custom armour model of the chestplate (client only; Forge calls this only on the client). */
-	@Override
-	public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
-		consumer.accept(net.furtitwo.createstuffadditions.client.equipment.ChestplateArmorModel.extensions(this));
-	}
+	// PORT: Forge initializeClient(IClientItemExtensions#getHumanoidArmorModel -> ChestplateArmorModel) is gone. Fabric has no
+	// per-item armour model hook: the client entrypoint registers an armour renderer for every FuelableChestplateItem
+	// (Fabric ArmorRenderer, client.equipment.ChestplateArmorModel.register()), which draws the baked ChestplateVisual model
+	// with armorTexture(stack, entity).
 
 	protected abstract void tickWorn(ItemStack stack, Level level, Player player);
 
@@ -96,6 +96,7 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 		FuelStorage.consume(stack, fuelType, DRAIN_MB);
 	}
 
+	/** PORT: Forge IForgeItem override -> {@link PiglinNeutralArmor}, read by mixins.items.PiglinAiMixin. */
 	@Override
 	public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
 		return piglinNeutral;
@@ -129,6 +130,7 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 	/** Texture of the custom armour model, per tier (may be animated). */
 	public abstract ResourceLocation armorTexture(ItemStack stack, Entity entity);
 
+	/** PORT: Forge IForgeItem#getArmorTexture -> Porting-Lib ArmorTextureItem (used if the vanilla armour layer ever draws this item). */
 	@Override
 	public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
 		return armorTexture(stack, entity).toString();

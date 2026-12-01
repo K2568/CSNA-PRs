@@ -24,7 +24,7 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * Filling (water) and fueling (lava) tanks in three sizes (before there were six classes)
- * Storage is the fluid capability registered in {@code ModCapabilities}; this class only shows it; the transfers live in {@link TankFilling}.
+ * Storage is the stack NBT read through {@code ModCapabilities} / {@code FuelStorage}; this class only shows it; the transfers live in {@link TankFilling}.
  */
 public class FluidTankItem extends Item {
 	public enum Size {

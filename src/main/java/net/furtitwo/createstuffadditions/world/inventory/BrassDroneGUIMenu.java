@@ -1,12 +1,8 @@
 package net.furtitwo.createstuffadditions.world.inventory;
 
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-
 import net.minecraft.world.level.Level;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,6 +14,7 @@ import net.minecraft.network.FriendlyByteBuf;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModMenus;
 import net.furtitwo.createstuffadditions.entity.VaultModuleEntity;
+import net.furtitwo.createstuffadditions.entity.InventoryModuleEntity;
 import net.furtitwo.createstuffadditions.entity.MagnetModuleEntity;
 import net.furtitwo.createstuffadditions.entity.FanModuleEntity;
 import net.furtitwo.createstuffadditions.entity.DrillModuleEntity;
@@ -31,7 +28,7 @@ public class BrassDroneGUIMenu extends AbstractContainerMenu implements Supplier
 	public final Level world;
 	public final Player entity;
 	public int entityId;
-	private IItemHandler internal;
+	private Container internal;
 	private final Map<Integer, Slot> customSlots = new HashMap<>();
 	private Entity boundEntity = null;
 	private boolean bound = false;
@@ -40,24 +37,22 @@ public class BrassDroneGUIMenu extends AbstractContainerMenu implements Supplier
 		super(CreateSaModMenus.BRASS_DRONE_GUI.get(), id);
 		this.entity = inv.player;
 		this.world = inv.player.level();
-		this.internal = new ItemStackHandler(3);
+		this.internal = new SimpleContainer(3);
 		if (extraData != null) {
 			// The module entities write: player BlockPos, a hand byte, then the entity id (see *ModuleEntity.mobInteract)
 			extraData.readBlockPos();
 			extraData.readByte();
 			this.entityId = extraData.readVarInt();
 			this.boundEntity = this.world.getEntity(this.entityId);
-			if (this.boundEntity != null) {
-				IItemHandler cap = this.boundEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
-				if (cap != null) {
-					this.internal = cap;
-					this.bound = true;
-				}
+			// PORT: Forge ITEM_HANDLER entity capability -> the module entity's own inventory
+			if (this.boundEntity instanceof InventoryModuleEntity module) {
+				this.internal = module.getModuleInventory();
+				this.bound = true;
 			}
 		}
-		this.customSlots.put(0, this.addSlot(new SlotItemHandler(internal, 0, 62, 18)));
-		this.customSlots.put(1, this.addSlot(new SlotItemHandler(internal, 1, 80, 18)));
-		this.customSlots.put(2, this.addSlot(new SlotItemHandler(internal, 2, 98, 18)));
+		this.customSlots.put(0, this.addSlot(new Slot(internal, 0, 62, 18)));
+		this.customSlots.put(1, this.addSlot(new Slot(internal, 1, 80, 18)));
+		this.customSlots.put(2, this.addSlot(new Slot(internal, 2, 98, 18)));
 		// Player inventory
 		for (int row = 0; row < 3; ++row) {
 			for (int column = 0; column < 9; ++column) {
@@ -113,18 +108,14 @@ public class BrassDroneGUIMenu extends AbstractContainerMenu implements Supplier
 		super.removed(player);
 		if (!bound && player instanceof ServerPlayer serverPlayer) {
 			if (!serverPlayer.isAlive() || serverPlayer.hasDisconnected()) {
-				for (int i = 0; i < internal.getSlots(); ++i) {
-					player.drop(internal.getStackInSlot(i), false);
-					if (internal instanceof IItemHandlerModifiable modifiable) {
-						modifiable.setStackInSlot(i, ItemStack.EMPTY);
-					}
+				for (int i = 0; i < internal.getContainerSize(); ++i) {
+					player.drop(internal.getItem(i), false);
+					internal.setItem(i, ItemStack.EMPTY);
 				}
 			} else {
-				for (int i = 0; i < internal.getSlots(); ++i) {
-					player.getInventory().placeItemBackInInventory(internal.getStackInSlot(i));
-					if (internal instanceof IItemHandlerModifiable modifiable) {
-						modifiable.setStackInSlot(i, ItemStack.EMPTY);
-					}
+				for (int i = 0; i < internal.getContainerSize(); ++i) {
+					player.getInventory().placeItemBackInInventory(internal.getItem(i));
+					internal.setItem(i, ItemStack.EMPTY);
 				}
 			}
 		}

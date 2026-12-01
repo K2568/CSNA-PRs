@@ -29,7 +29,7 @@ public final class DrillModule extends DroneModule {
 	protected void onMountedTick(LevelAccessor world, Entity module, BrassDroneEntity drone) {
 		Controller controller = activeController(drone);
 		if (controller == null) {
-			module.getPersistentData().putBoolean("tagActive", false);
+			DroneCommon.persistentData(module).putBoolean("tagActive", false);
 			return;
 		}
 		BlockPos below = module.blockPosition().below();
@@ -47,6 +47,6 @@ public final class DrillModule extends DroneModule {
 			StackData.update(controller.stack(), tag -> tag.putBoolean("tagAction", false));
 			cooldown(controller.owner(), controller.stack());
 		}
-		module.getPersistentData().putBoolean("tagActive", true);
+		DroneCommon.persistentData(module).putBoolean("tagActive", true);
 	}
 }

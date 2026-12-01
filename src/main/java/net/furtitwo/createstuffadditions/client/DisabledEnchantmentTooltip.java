@@ -1,17 +1,13 @@
 package net.furtitwo.createstuffadditions.client;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.registries.RegistryObject;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 import java.util.Map.Entry;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -21,15 +17,15 @@ import net.furtitwo.createstuffadditions.network.CreateSaModVariables.MapVariabl
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Shows the mod's enchantments that the server config disables as a red "Name [Disabled]" line,
  * on enchanted items and on enchanted books. Uses the server values synced through the map variables.
  */
-@Mod.EventBusSubscriber(Dist.CLIENT)
 public final class DisabledEnchantmentTooltip {
 	/** Enchantment -> "is enabled" flag. */
-	private static final Map<RegistryObject<Enchantment>, Predicate<MapVariables>> TOGGLES = Map.of(
+	private static final Map<Supplier<? extends Enchantment>, Predicate<MapVariables>> TOGGLES = Map.of(
 			CreateSaModEnchantments.ABOVE_THE_CLOUDS, v -> v.enableAboveCloudEnchant,
 			CreateSaModEnchantments.DIGGING, v -> v.enableDiggingEnchant,
 			CreateSaModEnchantments.CHUNK_EATER, v -> v.enableChunkEaterEnchant,
@@ -40,19 +36,21 @@ public final class DisabledEnchantmentTooltip {
 	private DisabledEnchantmentTooltip() {
 	}
 
-	@SubscribeEvent
-	public static void onTooltip(ItemTooltipEvent event) {
+	/** PORT: Forge {@code ItemTooltipEvent} -> Fabric {@link ItemTooltipCallback} (also fired last, after the enchantment lines). Client init. */
+	public static void register() {
+		ItemTooltipCallback.EVENT.register(DisabledEnchantmentTooltip::onTooltip);
+	}
+
+	private static void onTooltip(ItemStack stack, TooltipFlag flag, List<Component> lines) {
 		var level = Minecraft.getInstance().level;
 		if (level == null)
 			return;
-		ItemStack stack = event.getItemStack();
 		// Covers both enchanted items and enchanted books (stored enchantments)
 		Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(stack);
 		if (enchants.isEmpty())
 			return;
 		MapVariables vars = MapVariables.get(level);
-		List<Component> lines = event.getToolTip();
-		for (Entry<RegistryObject<Enchantment>, Predicate<MapVariables>> toggle : TOGGLES.entrySet()) {
+		for (Entry<Supplier<? extends Enchantment>, Predicate<MapVariables>> toggle : TOGGLES.entrySet()) {
 			Integer lvl = enchants.get(toggle.getKey().get());
 			if (lvl == null || toggle.getValue().test(vars))
 				continue;

@@ -15,8 +15,10 @@ import net.furtitwo.createstuffadditions.item.armor.CSAArmorMaterials;
 import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 
+import net.fabricmc.fabric.api.entity.event.v1.FabricElytraItem;
+
 /** Steam jetpack built for the Nether: boosted and able to glide in lava, fire resistant. */
-public class NetheriteJetpackItem extends JetpackItem {
+public class NetheriteJetpackItem extends JetpackItem implements FabricElytraItem {
 	public static final Stats STATS = new Stats(v -> v.netheriteJetpackSpeed, v -> v.netheriteJetpackMaxHeight, 30, 5, 20, 2, 3, 0.1, 0.3, 0.15, 0.1, new ResourceLocation("create_sa:steam_noise"), 0.1f, 2f);
 	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/entities/netherite_jetpack.png");
 
@@ -42,14 +44,16 @@ public class NetheriteJetpackItem extends JetpackItem {
 		player.setDeltaMovement(v.x + look.x * boost, v.y, v.z + look.z * boost);
 	}
 
+	/**
+	 * PORT: Forge canElytraFly + elytraFlightTick -> Fabric API FabricElytraItem (EntityElytraEvents.CUSTOM, checked on both
+	 * the client start-flying test and the server tick). Elytra flight only while in lava with fuel; the tick only emits the
+	 * glide game event every 10 ticks (no durability loss, like the Forge version).
+	 */
 	@Override
-	public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-		return entity.isInLava() && hasFuel(stack);
-	}
-
-	@Override
-	public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-		if (!entity.level().isClientSide() && (flightTicks + 1) % 10 == 0)
+	public boolean useCustomElytra(LivingEntity entity, ItemStack chestStack, boolean tickElytra) {
+		if (!entity.isInLava() || !hasFuel(chestStack))
+			return false;
+		if (tickElytra && !entity.level().isClientSide() && (entity.getFallFlyingTicks() + 1) % 10 == 0)
 			entity.gameEvent(GameEvent.ELYTRA_GLIDE);
 		return true;
 	}

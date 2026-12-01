@@ -16,10 +16,10 @@
       "item": "create:polished_rose_quartz"
     },
     "C": {
-      "tag": "forge:plates/iron"
+      "tag": "c:iron_plates"
     },
     "G": {
-      "tag": "forge:ingots/gold"
+      "tag": "c:gold_ingots"
     }
   },
   "result": {

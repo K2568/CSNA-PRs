@@ -1,8 +1,8 @@
 
 package net.furtitwo.createstuffadditions.client.particle;
 
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvType;
 
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.client.particle.TextureSheetParticle;
@@ -12,7 +12,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class SteamCloudParticle extends TextureSheetParticle {
 	public static SteamCloudParticleProvider provider(SpriteSet spriteSet) {
 		return new SteamCloudParticleProvider(spriteSet);

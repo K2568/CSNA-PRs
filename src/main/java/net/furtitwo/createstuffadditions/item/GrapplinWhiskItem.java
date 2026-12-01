@@ -5,11 +5,8 @@ import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.TooltipFlag;
@@ -32,17 +29,16 @@ import net.minecraft.client.Minecraft;
 
 import net.furtitwo.createstuffadditions.util.TooltipLines;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
-import net.furtitwo.createstuffadditions.client.renderer.item.GrapplinWhiskItemRenderer;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
 import java.util.List;
 
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import com.simibubi.create.foundation.item.CustomArmPoseItem;
 
-public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, FuelableItem {
+import io.github.fabricators_of_create.porting_lib.item.ReequipAnimationItem;
+
+public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, FuelableItem, ReequipAnimationItem {
 	@Override
 	public FuelType getFuelType() {
 		return FuelType.HEAT;
@@ -69,14 +65,12 @@ public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, Fuelab
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@Override
 	public int getBarWidth(ItemStack stack) {
 		Entity entity = Minecraft.getInstance().player != null ? Minecraft.getInstance().player : null;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (handler == null)
-			return 0;
-		int amount = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage (the mod's single fluid access point, mB)
+		int amount = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		float capacity = 1600f;
 		if (entity != null)
 			capacity = (float) Math.round(CreateSaModVariables.MapVariables.get(entity.level()).gadgetCapacity);
@@ -90,14 +84,10 @@ public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, Fuelab
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		Level world = tooltipLevel;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		int fuel = 0;
-		if (handler != null) {
-			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-		}
+		int fuel = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		int max = world != null ? (int) Math.round(CreateSaModVariables.MapVariables.get(world).gadgetCapacity) : 1600;
 		if (Screen.hasShiftDown()) {
 			list.add(Component.literal(Component.translatable("item_desc.holdshift").getString().replace("\u00A77", "\u00A7f")));
@@ -145,6 +135,7 @@ public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, Fuelab
 			GrapplinHook.release(itemstack);
 	}
 
+	/** PORT: Forge IForgeItem override -> Porting-Lib ReequipAnimationItem (its ItemInHandRenderer mixin, same semantics). */
 	@Override
 	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return false;
@@ -159,9 +150,6 @@ public class GrapplinWhiskItem extends Item implements CustomArmPoseItem, Fuelab
 		return ArmPose.ITEM;
 	}
 
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new GrapplinWhiskItemRenderer()));
-	}
+	// PORT: Forge initializeClient(SimpleCustomRenderer BEWLR) removed: the client entrypoint registers GrapplinWhiskItemRenderer
+	// for this item (BuiltinItemRendererRegistry), see the unit's entrypoint hooks.
 }

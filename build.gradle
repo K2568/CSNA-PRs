@@ -1,64 +1,56 @@
 plugins {
-    id 'eclipse'
-    id 'net.neoforged.moddev.legacyforge' version '2.0.149'
+    id 'fabric-loom' version '1.10.5'
+    id 'maven-publish'
 }
 
-version = '2.1.5.a'
-group = 'net.furtitwo.createstuffadditions'
-base.archivesName = "create_sa"
+version = project.mod_version
+group = project.maven_group
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+base {
+    archivesName = project.archives_base_name
+}
 
-legacyForge {
-    version = "1.20.1-47.4.10"
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
+
+loom {
+    // No access widener needed: the Forge project had no accesstransformer.cfg.
+    // If one becomes necessary: accessWidenerPath = file("src/main/resources/create_sa.accesswidener")
+
+    mixin {
+        defaultRefmapName = "create_sa.refmap.json"
+    }
 
     runs {
         client {
             client()
+            ideConfigGenerated true
+            runDir "run"
         }
         server {
             server()
-        }
-
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-
-    mods {
-        create_sa {
-            sourceSet sourceSets.main
+            ideConfigGenerated true
+            runDir "run/server"
         }
     }
 }
 
-mixin {
-    add sourceSets.main, 'mixins.create_sa.refmap.json'
-    config 'mixins.create_sa.json'
-}
+apply from: 'dependencies.gradle'
 
-dependencies {
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-}
-
-jar {
-    manifest.attributes([
-            'MixinConfigs': 'mixins.create_sa.json'
-    ])
-}
-
-// The mod version shown in game comes from `version` above (mods.toml uses ${version})
-tasks.named('processResources', ProcessResources).configure {
+processResources {
     def props = [version: project.version]
     inputs.properties props
-    filesMatching('META-INF/mods.toml') {
+    filesMatching('fabric.mod.json') {
         expand props
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.encoding = 'UTF-8'
+    options.release = 17
 }
 
-apply from: 'dependencies.gradle'

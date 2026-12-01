@@ -3,7 +3,7 @@ package net.furtitwo.createstuffadditions.item.armor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.world.item.ArmorItem;
@@ -27,13 +27,13 @@ public enum CSAArmorMaterials implements ArmorMaterial {
 	COPPER_JETPACK("copper_jetpack", 6, () -> Ingredient.of(Items.COPPER_INGOT), 0f, 0f),
 	NETHERITE_JETPACK("netherite_jetpack", 8, () -> Ingredient.of(Items.NETHERITE_INGOT), 3f, 0.1f),
 	ANDESITE_EXOSKELETON("andesite_exoskeleton", 7, () -> Ingredient.of(Items.IRON_INGOT, Blocks.ANDESITE), 0f, 0f),
-	BRASS_EXOSKELETON("brass_exoskeleton", 8, () -> Ingredient.of(tag("forge:ingots/brass")), 0f, 0.1f),
+	BRASS_EXOSKELETON("brass_exoskeleton", 8, () -> Ingredient.of(tag("c:brass_ingots")), 0f, 0.1f),
 	COPPER_EXOSKELETON("copper_exoskeleton", 6, () -> Ingredient.of(Items.COPPER_INGOT), 0f, 0f),
 	NETHERITE_EXOSKELETON("netherite_exoskeleton", 9, () -> Ingredient.of(Items.NETHERITE_INGOT), 3f, 0.1f),
 	// Plain armour sets, textured by their own layer (textures/models/armor/<name>_layer_1/2.png)
-	BRASS("create_sa:brass", 2, 7, SoundEvents.ARMOR_EQUIP_GOLD, () -> Ingredient.of(tag("forge:ingots/brass")), 0f, 0.1f),
-	COPPER("create_sa:copper", 1, 6, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(tag("forge:ingots/copper")), 0f, 0f),
-	ZINC("create_sa:zinc", 2, 6, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(tag("forge:ingots/zinc")), 0f, 0f),
+	BRASS("create_sa:brass", 2, 7, SoundEvents.ARMOR_EQUIP_GOLD, () -> Ingredient.of(tag("c:brass_ingots")), 0f, 0.1f),
+	COPPER("create_sa:copper", 1, 6, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(tag("c:copper_ingots")), 0f, 0f),
+	ZINC("create_sa:zinc", 2, 6, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(tag("c:zinc_ingots")), 0f, 0f),
 	SLIME("create_sa:slime", 2, 6, SoundEvents.SLIME_BLOCK_PLACE, () -> Ingredient.of(Items.SLIME_BALL), 0f, 0f);
 
 	/** Vanilla base durability per slot (boots, leggings, chestplate, helmet), times the durability multiplier. */
@@ -64,8 +64,9 @@ public enum CSAArmorMaterials implements ArmorMaterial {
 		return HEALTH_PER_SLOT[type.getSlot().getIndex()] * multiplier;
 	}
 
+	/** PORT: Forge ItemTags.create + forge:ingots/* -> vanilla TagKey.create on the Fabric conventional c:*_ingots tags (c:brass_ingots / c:zinc_ingots come from Create Fabric). */
 	private static TagKey<Item> tag(String id) {
-		return ItemTags.create(new ResourceLocation(id));
+		return TagKey.create(Registries.ITEM, new ResourceLocation(id));
 	}
 
 	@Override

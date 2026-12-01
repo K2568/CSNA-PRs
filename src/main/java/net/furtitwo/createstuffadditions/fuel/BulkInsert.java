@@ -1,8 +1,6 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 import net.minecraft.world.entity.player.Player;
 
@@ -17,11 +15,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * The client reads its keyboard directly and sends changes to the server ({@code BulkInsertMessage}),
  * since inventory clicks are simulated on both sides and must agree.
  */
-@Mod.EventBusSubscriber
 public final class BulkInsert {
 	private static final Set<UUID> SERVER_HELD = ConcurrentHashMap.newKeySet();
 
 	private BulkInsert() {
+	}
+
+	/** PORT: replaces the Forge {@code PlayerLoggedOutEvent} subscriber. Call once from {@code CreateSaMod.onInitialize()}. */
+	public static void init() {
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SERVER_HELD.remove(handler.getPlayer().getUUID()));
 	}
 
 	public static boolean isHeld(Player player) {
@@ -36,10 +38,5 @@ public final class BulkInsert {
 			SERVER_HELD.add(player.getUUID());
 		else
 			SERVER_HELD.remove(player.getUUID());
-	}
-
-	@SubscribeEvent
-	public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-		SERVER_HELD.remove(event.getEntity().getUUID());
 	}
 }

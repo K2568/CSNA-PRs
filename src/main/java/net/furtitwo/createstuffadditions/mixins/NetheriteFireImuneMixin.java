@@ -11,8 +11,9 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 @Mixin(value = Entity.class, priority = 1501)
 public class NetheriteFireImuneMixin {
+	// PORT: the flag lives in a Fabric data attachment instead of Forge's getPersistentData()
 	@ModifyReturnValue(method = "fireImmune()Z", at = @At("RETURN"))
 	public boolean create$onFireImmune(boolean original) {
-		return ((Entity) (Object) this).getPersistentData().getBoolean(NetheriteFireImmunity.FIRE_IMMUNE_KEY) || original;
+		return original || NetheriteFireImmunity.isFireImmune((Entity) (Object) this);
 	}
 }

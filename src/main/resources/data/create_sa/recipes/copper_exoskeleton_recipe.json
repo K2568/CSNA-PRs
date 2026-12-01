@@ -8,7 +8,7 @@
   ],
   "key": {
     "0": {
-      "tag": "forge:ingots/copper"
+      "tag": "c:copper_ingots"
     },
     "1": {
       "item": "create:cogwheel"
@@ -23,7 +23,7 @@
       "item": "create:andesite_alloy"
     },
     "5": {
-      "tag": "forge:storage_blocks/copper"
+      "tag": "c:copper_blocks"
     }
   },
   "result": {

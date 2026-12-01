@@ -1,46 +1,30 @@
-
-/*
- *	MCreator note: This file will be REGENERATED on each build.
- */
 package net.furtitwo.createstuffadditions.init;
 
 import org.lwjgl.glfw.GLFW;
 
-import net.minecraftforge.event.TickEvent;
-import net.furtitwo.createstuffadditions.CreateSaMod;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.createmod.catnip.client.ConflictSafeKeyMapping;
+
+import net.furtitwo.createstuffadditions.client.CreateSaClientNetwork;
 import net.furtitwo.createstuffadditions.network.IncreaseReachMessage;
 import net.furtitwo.createstuffadditions.network.FlyingMessage;
 import net.furtitwo.createstuffadditions.network.DecreaseReachMessage;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = {Dist.CLIENT})
+/** Client only: the mod key bindings. Registered by {@link #init()} from the ClientModInitializer. */
 public class CreateSaModKeyMappings {
-	public static final KeyMapping FLYING = new KeyMapping("key.create_sa.flying", GLFW.GLFW_KEY_SPACE, "key.categories.movement") {
-		private boolean isDownOld = false;
-
-		@Override
-		public void setDown(boolean isDown) {
-			super.setDown(isDown);
-			if (isDownOld != isDown && isDown) {
-				CreateSaMod.PACKET_HANDLER.sendToServer(new FlyingMessage(0, 0));
-				FlyingMessage.pressAction(Minecraft.getInstance().player, 0, 0);
-				FLYING_LASTPRESS = System.currentTimeMillis();
-			} else if (isDownOld != isDown && !isDown) {
-				int dt = (int) (System.currentTimeMillis() - FLYING_LASTPRESS);
-				CreateSaMod.PACKET_HANDLER.sendToServer(new FlyingMessage(1, dt));
-				FlyingMessage.pressAction(Minecraft.getInstance().player, 1, dt);
-			}
-			isDownOld = isDown;
-		}
-	};
+	// PORT: on Forge, KeyMapping.MAP is multi-valued so ESPACE triggered both key.jump and FLYING.setDown. On Fabric the
+	// vanilla MAP keeps a single KeyMapping per key, so a plain KeyMapping on SPACE would steal (or lose) the jump.
+	// FLYING is therefore a Ponder ConflictSafeKeyMapping (kept out of KeyMapping.MAP by Ponder's KeyMappingMixin) and its
+	// press/release edges are detected by polling the bound key every client tick (see pollFlying()).
+	public static final KeyMapping FLYING = new ConflictSafeKeyMapping("key.create_sa.flying", GLFW.GLFW_KEY_SPACE, "key.categories.movement");
+	private static boolean flyingDownOld = false;
 	public static final KeyMapping INCREASE_REACH = new KeyMapping("key.create_sa.increase_reach", GLFW.GLFW_KEY_UP, "key.categories.gameplay") {
 		private boolean isDownOld = false;
 
@@ -48,7 +32,7 @@ public class CreateSaModKeyMappings {
 		public void setDown(boolean isDown) {
 			super.setDown(isDown);
 			if (isDownOld != isDown && isDown) {
-				CreateSaMod.PACKET_HANDLER.sendToServer(new IncreaseReachMessage(0, 0));
+				CreateSaClientNetwork.sendToServer(IncreaseReachMessage.ID, new IncreaseReachMessage(0, 0).toBuf());
 				IncreaseReachMessage.pressAction(Minecraft.getInstance().player, 0, 0);
 			}
 			isDownOld = isDown;
@@ -61,7 +45,7 @@ public class CreateSaModKeyMappings {
 		public void setDown(boolean isDown) {
 			super.setDown(isDown);
 			if (isDownOld != isDown && isDown) {
-				CreateSaMod.PACKET_HANDLER.sendToServer(new DecreaseReachMessage(0, 0));
+				CreateSaClientNetwork.sendToServer(DecreaseReachMessage.ID, new DecreaseReachMessage(0, 0).toBuf());
 				DecreaseReachMessage.pressAction(Minecraft.getInstance().player, 0, 0);
 			}
 			isDownOld = isDown;
@@ -69,24 +53,49 @@ public class CreateSaModKeyMappings {
 	};
 	private static long FLYING_LASTPRESS = 0;
 
-	@SubscribeEvent
-	public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-		event.register(FLYING);
-		event.register(INCREASE_REACH);
-		event.register(DECREASE_REACH);
-	}
-
-	@Mod.EventBusSubscriber({Dist.CLIENT})
-	public static class KeyEventListener {
-		@SubscribeEvent
-		public static void onClientTick(TickEvent.ClientTickEvent event) {
-			if (event.phase != TickEvent.Phase.END)
-				return;
-			if (Minecraft.getInstance().screen == null) {
-				FLYING.consumeClick();
+	/** Called from the ClientModInitializer (replaces RegisterKeyMappingsEvent and the ClientTickEvent END listener). */
+	public static void init() {
+		KeyBindingHelper.registerKeyBinding(FLYING);
+		KeyBindingHelper.registerKeyBinding(INCREASE_REACH);
+		KeyBindingHelper.registerKeyBinding(DECREASE_REACH);
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			pollFlying(minecraft);
+			if (minecraft.screen == null) {
 				INCREASE_REACH.consumeClick();
 				DECREASE_REACH.consumeClick();
 			}
+		});
+	}
+
+	/** Replaces the Forge setDown override of FLYING: sends FlyingMessage on press (0) and release (1, held time). */
+	private static void pollFlying(Minecraft minecraft) {
+		// Like vanilla KeyMapping.releaseAll() when a screen opens: a key is never "down" while a screen is shown.
+		boolean isDown = minecraft.screen == null && minecraft.player != null && isBoundKeyDown(minecraft, FLYING);
+		if (flyingDownOld != isDown) {
+			if (isDown) {
+				CreateSaClientNetwork.sendToServer(FlyingMessage.ID, new FlyingMessage(0, 0).toBuf());
+				FlyingMessage.pressAction(minecraft.player, 0, 0);
+				FLYING_LASTPRESS = System.currentTimeMillis();
+			} else {
+				int dt = (int) (System.currentTimeMillis() - FLYING_LASTPRESS);
+				if (minecraft.player != null) {
+					CreateSaClientNetwork.sendToServer(FlyingMessage.ID, new FlyingMessage(1, dt).toBuf());
+					FlyingMessage.pressAction(minecraft.player, 1, dt);
+				}
+			}
+			flyingDownOld = isDown;
 		}
+	}
+
+	private static boolean isBoundKeyDown(Minecraft minecraft, KeyMapping mapping) {
+		InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
+		if (key == InputConstants.UNKNOWN)
+			return false;
+		long window = minecraft.getWindow().getWindow();
+		if (key.getType() == InputConstants.Type.MOUSE)
+			return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+		if (key.getType() == InputConstants.Type.KEYSYM)
+			return InputConstants.isKeyDown(window, key.getValue());
+		return false; // SCANCODE bindings are not polled (vanilla does not produce them for key mappings)
 	}
 }

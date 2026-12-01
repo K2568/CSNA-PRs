@@ -1,7 +1,6 @@
 package net.furtitwo.createstuffadditions.client.renderer.item;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -45,13 +44,9 @@ public class PortableDrillItemRenderer extends CustomRenderedItemModelRenderer {
 		float offset = -0.125f;
 		float worldTime = AnimationTickHolder.getRenderTime() / 10;
 		float angle = worldTime * -12.5f;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		int fuel = 0;
-		int water = 0;
-		if (handler != null) {
-			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-			water = Math.round(handler.getFluidInTank(1).getAmount() * 0.1f);
-		}
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage.amount (mB, 0 when the tank is missing)
+		int fuel = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
+		int water = Math.round(FuelStorage.amount(stack, 1) * 0.1f);
 		if (fuel > 0 && water > 0)
 			angle = worldTime * (-12.5f + (float) Math.round(((fuel + water) / (CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity)) * -15) * 4f);
 		float speed = CreateClient.POTATO_CANNON_RENDER_HANDLER.getAnimation(mainHand ^ leftHanded, AnimationTickHolder.getPartialTicks());

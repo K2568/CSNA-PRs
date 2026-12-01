@@ -1,8 +1,6 @@
 package net.furtitwo.createstuffadditions.logic.drone;
 
 import net.furtitwo.createstuffadditions.util.StackData;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandlerModifiable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +79,7 @@ public final class BrassDroneBehaviour {
 
 	public static void onSpawn(Entity drone) {
 		drone.setShiftKeyDown(true);
-		drone.getPersistentData().putDouble(ROTATE, 1);
+		DroneCommon.persistentData(drone).putDouble(ROTATE, 1);
 	}
 
 	/** Hit by the owner or by any non-player entity: drops back as an item. */
@@ -164,7 +163,7 @@ public final class BrassDroneBehaviour {
 		if (motion.y() <= -0.2)
 			drone.setDeltaMovement(new Vec3(motion.x(), motion.y() + 0.1, motion.z()));
 
-		CompoundTag data = drone.getPersistentData();
+		CompoundTag data = DroneCommon.persistentData(drone);
 		if (drone.isShiftKeyDown()) {
 			data.putBoolean(STATIC, true);
 			return;
@@ -202,14 +201,28 @@ public final class BrassDroneBehaviour {
 			}
 			return;
 		}
-		if (owner.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) instanceof IItemHandlerModifiable inventory) {
-			for (int slot = 0; slot < inventory.getSlots(); slot++) {
-				if (inventory.getStackInSlot(slot).getItem() == CreateSaModItems.DRONE_CONTROLLER.get()) {
-					follow(drone, owner);
-					break;
-				}
+		if (hasControllerInInventory(owner))
+			follow(drone, owner);
+	}
+
+	/**
+	 * Forge's ITEM_HANDLER capability of a living entity: the whole inventory (main, armor, offhand) for a player,
+	 * the hands and armor for any other entity.
+	 */
+	private static boolean hasControllerInInventory(LivingEntity owner) {
+		if (owner instanceof Player player) {
+			Inventory inventory = player.getInventory();
+			for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+				if (inventory.getItem(slot).getItem() == CreateSaModItems.DRONE_CONTROLLER.get())
+					return true;
 			}
+			return false;
 		}
+		for (ItemStack stack : owner.getAllSlots()) {
+			if (stack.getItem() == CreateSaModItems.DRONE_CONTROLLER.get())
+				return true;
+		}
+		return false;
 	}
 
 	/** Accelerates towards a point 2.8 blocks above the owner. */

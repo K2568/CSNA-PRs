@@ -1,29 +1,25 @@
 
-/*
- *    MCreator note: This file will be REGENERATED on each build.
- */
 package net.furtitwo.createstuffadditions.init;
+
 
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
-
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-import net.furtitwo.createstuffadditions.CreateSaMod;
-import net.furtitwo.createstuffadditions.compat.curios.Curios;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.loader.api.FabricLoader;
+
+import net.furtitwo.createstuffadditions.util.RegistryEntry;
 
 public class CreateSaModTabs {
-	public static final DeferredRegister<CreativeModeTab> REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateSaMod.MODID);
-	public static final RegistryObject<CreativeModeTab> CREATE_STUFF_ADDITIONS_TAB = REGISTRY.register("create_stuff_additions_tab",
-			() -> CreativeModeTab.builder().title(Component.translatable("item_group.create_sa.create_stuff_additions_tab")).icon(() -> new ItemStack(CreateSaModItems.COPPER_MAGNET.get())).displayItems((parameters, tabData) -> {
+	public static final RegistryEntry<CreativeModeTab> CREATE_STUFF_ADDITIONS_TAB = RegistryEntry.register(BuiltInRegistries.CREATIVE_MODE_TAB, "create_stuff_additions_tab",
+			() -> FabricItemGroup.builder().title(Component.translatable("item_group.create_sa.create_stuff_additions_tab")).icon(() -> new ItemStack(CreateSaModItems.COPPER_MAGNET.get())).displayItems((parameters, tabData) -> {
 				tabData.accept(CreateSaModItems.STEAM_ENGINE.get());
 				tabData.accept(CreateSaModItems.HEAT_ENGINE.get());
 				tabData.accept(CreateSaModItems.HYDRAULIC_ENGINE.get());
@@ -95,11 +91,16 @@ public class CreateSaModTabs {
 				tabData.accept(CreateSaModItems.BLOCK_PICKER.get());
 				tabData.accept(CreateSaModBlocks.BRASS_CUBE.get().asItem());
 				tabData.accept(CreateSaModItems.NETHERITE_JETPACK_CHESTPLATE.get());
-				if (Curios.isLoaded())
+				// Was Curios.isLoaded(): the back-slot jetpack is only listed when Accessories is present
+				if (FabricLoader.getInstance().isModLoaded("accessories"))
 					tabData.accept(CreateSaModItems.CURIOS_JETPACK.get());
 				tabData.accept(CreateSaModItems.NETHERITE_EXOSKELETON_CHESTPLATE.get());
 				acceptEnchantedBooks(tabData);
 			}).build());
+
+	/** Forces class loading (and so registration) from {@code CreateSaMod.onInitialize()}. */
+	public static void init() {
+	}
 
 	/** One enchanted book per enchantment of the mod, at its maximum level. */
 	private static void acceptEnchantedBooks(CreativeModeTab.Output output) {

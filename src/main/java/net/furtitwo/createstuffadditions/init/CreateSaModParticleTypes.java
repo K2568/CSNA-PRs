@@ -1,20 +1,18 @@
-
-/*
- *    MCreator note: This file will be REGENERATED on each build.
- */
 package net.furtitwo.createstuffadditions.init;
 
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-import net.furtitwo.createstuffadditions.CreateSaMod;
+import net.furtitwo.createstuffadditions.util.RegistryEntry;
 
 public class CreateSaModParticleTypes {
-	public static final DeferredRegister<ParticleType<?>> REGISTRY = DeferredRegister.create(Registries.PARTICLE_TYPE, CreateSaMod.MODID);
-	public static final RegistryObject<SimpleParticleType> WATER_CLOUD = REGISTRY.register("water_cloud", () -> new SimpleParticleType(false));
-	public static final RegistryObject<SimpleParticleType> STEAM_CLOUD = REGISTRY.register("steam_cloud", () -> new SimpleParticleType(false));
+	// SimpleParticleType's constructor is protected outside Forge's AT: FabricParticleTypes.simple(false) is the equivalent of new SimpleParticleType(false)
+	public static final RegistryEntry<SimpleParticleType> WATER_CLOUD = RegistryEntry.register(BuiltInRegistries.PARTICLE_TYPE, "water_cloud", () -> FabricParticleTypes.simple(false));
+	public static final RegistryEntry<SimpleParticleType> STEAM_CLOUD = RegistryEntry.register(BuiltInRegistries.PARTICLE_TYPE, "steam_cloud", () -> FabricParticleTypes.simple(false));
+
+	/** Forces class loading (and so registration) from {@code CreateSaMod.onInitialize()}. */
+	public static void init() {
+	}
 }

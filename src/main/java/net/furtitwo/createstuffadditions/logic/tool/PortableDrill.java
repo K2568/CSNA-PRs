@@ -1,16 +1,9 @@
 package net.furtitwo.createstuffadditions.logic.tool;
 
-import net.minecraftforge.registries.RegistryObject;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,15 +11,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
-import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
+import net.furtitwo.createstuffadditions.fuel.FuelStorage;
+import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
 
 import java.util.List;
@@ -50,18 +42,18 @@ public final class PortableDrill {
 
 	/** Called from {@code Item.mineBlock}; {@code minedState} is the state of the block that was broken. */
 	public static void onBlockBroken(LevelAccessor world, BlockPos pos, BlockState minedState, Entity entity, ItemStack drill) {
-		IFluidHandlerItem tanks = drill.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (tanks.getFluidInTank(0).getAmount() <= 0 || tanks.getFluidInTank(1).getAmount() <= 0)
+		if (!hasBothFluids(drill))
 			return;
 		consumeFluids(drill, FLUID_PER_BLOCK);
 
-		if (enchantLevel(world, drill, CreateSaModEnchantments.CHUNK_EATER) != 0 && CreateSaModVariables.MapVariables.get(world).enableChunkEaterEnchant && !entity.isShiftKeyDown() && isBreakable(world, pos)) {
-			double maxBlocks = 2 + Math.round(Math.min(enchantLevel(world, drill, CreateSaModEnchantments.CHUNK_EATER), 10) * 1.5);
+		if (CreateSaModEnchantments.level(drill, CreateSaModEnchantments.CHUNK_EATER) != 0 && CreateSaModVariables.MapVariables.get(world).enableChunkEaterEnchant && !entity.isShiftKeyDown() && isBreakable(world, pos)) {
+			double maxBlocks = 2 + Math.round(Math.min(CreateSaModEnchantments.level(drill, CreateSaModEnchantments.CHUNK_EATER), 10) * 1.5);
 			double mined = mineVein(world, maxBlocks, pos, minedState);
 			consumeFluids(drill, (int) (FLUID_PER_BLOCK * mined));
 		}
 
-		if (enchantLevel(world, drill, CreateSaModEnchantments.DIGGING) != 0 && CreateSaModVariables.MapVariables.get(world).enableDiggingEnchant && !entity.isShiftKeyDown() && world.getBlockState(pos).is(BlockTags.MINEABLE_WITH_PICKAXE)) {
+		if (CreateSaModEnchantments.level(drill, CreateSaModEnchantments.DIGGING) != 0 && CreateSaModVariables.MapVariables.get(world).enableDiggingEnchant && !entity.isShiftKeyDown() && minedState.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
+			// minedState, not world.getBlockState(pos): mineBlock runs after the block was removed (it is air there)
 			Vec3 eye = entity.getEyePosition(1f);
 			Direction face = entity.level().clip(new ClipContext(eye, eye.add(entity.getViewVector(1f).scale(5)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, entity)).getDirection();
 			List<Cut> cuts = switch (face.getAxis()) {
@@ -76,8 +68,7 @@ public final class PortableDrill {
 
 	/** Called every tick while the drill is the selected hotbar item: mining fatigue III while a tank is empty. */
 	public static void onSelectedTick(Entity entity, ItemStack drill) {
-		IFluidHandlerItem tanks = drill.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (tanks.getFluidInTank(0).getAmount() <= 0 || tanks.getFluidInTank(1).getAmount() <= 0) {
+		if (!hasBothFluids(drill)) {
 			if (entity instanceof LivingEntity living && !living.level().isClientSide())
 				living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 2, 2, false, false));
 		}
@@ -123,13 +114,18 @@ public final class PortableDrill {
 		return hardness >= 0 && hardness < 50;
 	}
 
-	private static void consumeFluids(ItemStack drill, int amount) {
-		CustomFluidHandlerItemStack.drainTank(drill, new FluidStack(Fluids.WATER, amount), false);
-		CustomFluidHandlerItemStack.drainTank(drill, new FluidStack(Fluids.LAVA, amount), false);
+	/**
+	 * PORT: the Forge IFluidHandlerItem capability is read through FuelStorage (tank 0 = lava, tank 1 = water,
+	 * FuelType.STEAM). A drill without tanks counts as empty instead of throwing like the Forge code did.
+	 */
+	private static boolean hasBothFluids(ItemStack drill) {
+		return FuelStorage.amount(drill, 0) > 0 && FuelStorage.amount(drill, 1) > 0;
 	}
 
-	private static int enchantLevel(LevelAccessor world, ItemStack stack, RegistryObject<Enchantment> key) {
-		return CreateSaModEnchantments.level(stack, key);
+	/** Drains {@code amount} mB of lava and of water. */
+	private static void consumeFluids(ItemStack drill, int amount) {
+		if (amount > 0)
+			FuelStorage.consume(drill, FuelType.STEAM, amount);
 	}
 
 	/** One block of the Digging pattern: offsets of the block whose tag is tested, whose hardness is tested, and that is broken. */

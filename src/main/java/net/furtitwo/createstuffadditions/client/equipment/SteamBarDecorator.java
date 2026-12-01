@@ -1,8 +1,5 @@
 package net.furtitwo.createstuffadditions.client.equipment;
 
-import net.minecraftforge.client.IItemDecorator;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
@@ -11,33 +8,42 @@ import net.minecraft.world.item.ItemStack;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
+import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
 
 /**
  * Draws two ✨semi hardcoded✨ vanilla-style bar per fluid in inventory slots: fuel on top, water at the bottom
  * Works with plain {@code item/generated} models, unlike a custom item renderer.
+ * PORT: Forge's {@code IItemDecorator} + {@code RegisterItemDecorationsEvent} have no Fabric API equivalent: called from
+ * {@code mixins.client.GuiGraphicsItemDecorationsMixin} at the end of {@code GuiGraphics#renderItemDecorations}, like Forge's
+ * {@code ItemDecoratorHandler}.
  */
-public final class SteamBarDecorator implements IItemDecorator {
+public final class SteamBarDecorator {
 	public static final SteamBarDecorator INSTANCE = new SteamBarDecorator();
 	private static final int WIDTH = 13;
 
 	private SteamBarDecorator() {
 	}
 
-	@Override
+	/** Same filter as the Forge registration: only multi-tank (steam) fuelable items get these bars. */
+	public static boolean appliesTo(ItemStack stack) {
+		return !stack.isEmpty() && stack.getItem() instanceof FuelableItem fuelable && fuelable.getFuelType().tankCount() > 1;
+	}
+
 	public boolean render(GuiGraphics graphics, Font font, ItemStack stack, int x, int y) {
-		if (!(stack.getItem() instanceof FuelableItem fuelable))
+		if (!appliesTo(stack))
 			return false;
-		IFluidHandlerItem handler = FuelStorage.handler(stack);
-		if (handler == null) return false;
-		FuelType type = fuelable.getFuelType();
+		FuelType type = ((FuelableItem) stack.getItem()).getFuelType();
+		CustomFluidHandlerItemStack handler = FuelStorage.handler(stack);
+		if (handler == null)
+			return false;
 		int count = Math.min(type.tankCount(), handler.getTanks());
 		for (int i = 0; i < count; i++) {
 			int capacity = handler.getTankCapacity(i);
 			float ratio = capacity <= 0 ? 0 : Math.min(1f, handler.getFluidInTank(i).getAmount() / (float) capacity);
 			int barY = y + 13 - 2 * (count - 1 - i);
 			int left = x + 2;
-            /// Draw the background and then the progress bar
-            graphics.fill(RenderType.guiOverlay(), left, barY, left + WIDTH, barY + 2, 0xFF000000);
+			/// Draw the background and then the progress bar
+			graphics.fill(RenderType.guiOverlay(), left, barY, left + WIDTH, barY + 2, 0xFF000000);
 			graphics.fill(RenderType.guiOverlay(), left, barY, left + Math.round(WIDTH * ratio), barY + 1, 0xFF000000 | type.tank(i).barColor);
 		}
 		return false;

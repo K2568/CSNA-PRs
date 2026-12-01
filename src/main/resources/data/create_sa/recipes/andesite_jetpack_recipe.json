@@ -24,7 +24,7 @@
       "item": "create_sa:heat_engine"
     },
     "5": {
-      "tag": "forge:ingots/zinc"
+      "tag": "c:zinc_ingots"
     },
     "6": {
       "item": "create:andesite_alloy"

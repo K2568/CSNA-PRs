@@ -36,7 +36,7 @@ public final class BrassCubeBehaviour {
 	}
 
 	public static void onSpawn(Entity cube) {
-		cube.getPersistentData().putDouble(HEALTH, 3);
+		DroneCommon.persistentData(cube).putDouble(HEALTH, 3);
 	}
 
 	public static void onDeath(Entity cube) {
@@ -47,7 +47,7 @@ public final class BrassCubeBehaviour {
 		if (source == null)
 			return;
 		boolean holdsPicker = DroneCommon.mainHand(source).getItem() == CreateSaModItems.BLOCK_PICKER.get();
-		CompoundTag data = cube.getPersistentData();
+		CompoundTag data = DroneCommon.persistentData(cube);
 		if (DroneCommon.isCreative(source)) {
 			if (!holdsPicker)
 				DroneCommon.discardOnServer(cube);
@@ -68,7 +68,7 @@ public final class BrassCubeBehaviour {
 		cube.yBodyRotO = 0;
 		cube.yHeadRotO = 0;
 
-		CompoundTag data = cube.getPersistentData();
+		CompoundTag data = DroneCommon.persistentData(cube);
 		if (cube.getDisplayName().getString().equals("ball")) {
 			data.putBoolean(BALL, true);
 			if (!cube.onGround())

@@ -1,9 +1,9 @@
-
 package net.furtitwo.createstuffadditions.item;
 
-import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.TooltipFlag;
@@ -40,10 +40,10 @@ public class CreativeFillingTankItem extends Item {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack itemstack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		super.appendHoverText(itemstack, tooltipLevel, list, flag);
-		if (Screen.hasShiftDown()) {
+		// PORT: @OnlyIn(Dist.CLIENT) removed; Screen (client class) is only touched on a client environment.
+		if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && Screen.hasShiftDown()) {
 			list.add(Component.literal(Component.translatable("item_desc.holdshift").getString().replace("\u00A77", "\u00A7f") + ""));
 			list.add(Component.literal(" "));
 			list.addAll(TooltipLines.wrap(Component.translatable("item_desc.creative_tank.desc").getString(), 0));

@@ -7,7 +7,7 @@
   ],
   "key": {
     "0": {
-      "tag": "forge:ingots/copper"
+      "tag": "c:copper_ingots"
     },
     "1": {
       "item": "create:cogwheel"

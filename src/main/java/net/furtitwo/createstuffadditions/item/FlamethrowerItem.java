@@ -1,16 +1,13 @@
 
 package net.furtitwo.createstuffadditions.item;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.TooltipFlag;
@@ -21,13 +18,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.Minecraft;
 
@@ -35,10 +32,11 @@ import net.furtitwo.createstuffadditions.util.TooltipLines;
 import net.furtitwo.createstuffadditions.logic.gadget.Flamethrower;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
 
-import java.util.function.Consumer;
 import java.util.List;
 
-public class FlamethrowerItem extends Item implements FuelableItem {
+import com.simibubi.create.foundation.item.CustomArmPoseItem;
+
+public class FlamethrowerItem extends Item implements FuelableItem, CustomArmPoseItem {
 	@Override
 	public FuelType getFuelType() {
 		return FuelType.HEAT;
@@ -60,17 +58,17 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 		super(new Item.Properties().stacksTo(1).rarity(Rarity.COMMON));
 	}
 
+	/**
+	 * PORT: Forge initializeClient(IClientItemExtensions#getArmPose) -> Create Fabric CustomArmPoseItem (applied by Create's
+	 * player renderer mixin). Only players get the pose now; Forge also applied it to other humanoid mobs holding the item.
+	 */
 	@Override
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(new IClientItemExtensions() {
-			@Override
-			public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
-				if (!itemStack.isEmpty()) {
-					return HumanoidModel.ArmPose.BOW_AND_ARROW;
-				}
-				return HumanoidModel.ArmPose.ITEM;
-			}
-		});
+	@Nullable
+	public HumanoidModel.ArmPose getArmPose(ItemStack itemStack, AbstractClientPlayer player, InteractionHand hand) {
+		if (!itemStack.isEmpty()) {
+			return HumanoidModel.ArmPose.BOW_AND_ARROW;
+		}
+		return HumanoidModel.ArmPose.ITEM;
 	}
 
 	@Override
@@ -78,14 +76,12 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@Override
 	public int getBarWidth(ItemStack stack) {
 		Entity entity = Minecraft.getInstance().player != null ? Minecraft.getInstance().player : null;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (handler == null)
-			return 0;
-		int amount = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage (the mod's single fluid access point, mB)
+		int amount = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		float capacity = 1600f;
 		if (entity != null)
 			capacity = (float) Math.round(CreateSaModVariables.MapVariables.get(entity.level()).gadgetCapacity);
@@ -99,14 +95,10 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		Level world = tooltipLevel;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		int fuel = 0;
-		if (handler != null) {
-			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-		}
+		int fuel = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		int max = world != null ? (int) Math.round(CreateSaModVariables.MapVariables.get(world).gadgetCapacity) : 1600;
 		if (Screen.hasShiftDown()) {
 			list.add(Component.literal(Component.translatable("item_desc.holdshift").getString().replace("\u00A77", "\u00A7f")));

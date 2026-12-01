@@ -1,7 +1,7 @@
 {
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "tag": "forge:plates/copper"
+    "tag": "c:copper_plates"
   },
   "loops": 3,
   "results": [

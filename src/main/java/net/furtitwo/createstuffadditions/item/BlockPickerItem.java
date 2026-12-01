@@ -6,11 +6,8 @@ import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.context.UseOnContext;
@@ -37,17 +34,17 @@ import net.minecraft.client.Minecraft;
 import net.furtitwo.createstuffadditions.util.TooltipLines;
 import net.furtitwo.createstuffadditions.logic.gadget.BlockPicker;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
-import net.furtitwo.createstuffadditions.client.renderer.item.BlockPickerItemRenderer;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
 import java.util.List;
 
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import com.simibubi.create.foundation.item.CustomArmPoseItem;
 
-public class BlockPickerItem extends Item implements CustomArmPoseItem, FuelableItem {
+import io.github.fabricators_of_create.porting_lib.item.EntitySwingListenerItem;
+import io.github.fabricators_of_create.porting_lib.item.ReequipAnimationItem;
+
+public class BlockPickerItem extends Item implements CustomArmPoseItem, FuelableItem, EntitySwingListenerItem, ReequipAnimationItem {
 	@Override
 	public FuelType getFuelType() {
 		return FuelType.HYDRAULIC;
@@ -69,14 +66,12 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 		return true;
 	}
 
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@Override
 	public int getBarWidth(ItemStack stack) {
 		Entity entity = Minecraft.getInstance().player != null ? Minecraft.getInstance().player : null;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (handler == null)
-			return 0;
-		int amount = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage (the mod's single fluid access point, mB)
+		int amount = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		float capacity = 1600f;
 		if (entity != null)
 			capacity = (float) Math.round(CreateSaModVariables.MapVariables.get(entity.level()).gadgetCapacity);
@@ -90,14 +85,10 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		Level world = tooltipLevel;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		int water = 0;
-		if (handler != null) {
-			water = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-		}
+		int water = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
 		int max = world != null ? (int) Math.round(CreateSaModVariables.MapVariables.get(world).gadgetCapacity) : 1600;
 		if (Screen.hasShiftDown()) {
 			list.add(Component.literal(Component.translatable("item_desc.holdshift").getString().replace("\u00A77", "\u00A7f")));
@@ -142,11 +133,11 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 		return InteractionResult.PASS;
 	}
 
+	/** PORT: Forge IForgeItem#onEntitySwing -> Porting-Lib EntitySwingListenerItem (LivingEntity#swing HEAD; false keeps the swing, like Forge's default). */
 	@Override
 	public boolean onEntitySwing(ItemStack itemstack, LivingEntity entity) {
-		boolean retval = super.onEntitySwing(itemstack, entity);
 		BlockPicker.onSwing(entity, itemstack);
-		return retval;
+		return false;
 	}
 
 	@Override
@@ -158,6 +149,7 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 			BlockPicker.onHeldTick(world, entity, itemstack);
 	}
 
+	/** PORT: Forge IForgeItem override -> Porting-Lib ReequipAnimationItem (its ItemInHandRenderer mixin, same semantics). */
 	@Override
 	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return false;
@@ -172,9 +164,6 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 		return ArmPose.ITEM;
 	}
 
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-		consumer.accept(SimpleCustomRenderer.create(this, new BlockPickerItemRenderer()));
-	}
+	// PORT: Forge initializeClient(SimpleCustomRenderer BEWLR) removed: the client entrypoint registers BlockPickerItemRenderer
+	// for this item (BuiltinItemRendererRegistry), see the unit's entrypoint hooks.
 }

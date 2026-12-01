@@ -3,29 +3,18 @@ package net.furtitwo.createstuffadditions;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.fml.util.thread.SidedThreadGroups;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
-import net.furtitwo.createstuffadditions.configuration.CreateSaConfigConfiguration;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
-import net.furtitwo.createstuffadditions.configuration.CreateSaConfigConfiguration;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.common.MinecraftForge;
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+
+import net.minecraftforge.fml.config.ModConfig;
+
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tuple;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.FriendlyByteBuf;
 
-import net.furtitwo.createstuffadditions.compat.curios.Curios;
+import net.furtitwo.createstuffadditions.configuration.CreateSaConfigConfiguration;
 import net.furtitwo.createstuffadditions.init.CreateSaModTabs;
 import net.furtitwo.createstuffadditions.init.CreateSaModSounds;
 import net.furtitwo.createstuffadditions.init.CreateSaModParticleTypes;
@@ -34,59 +23,99 @@ import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 import net.furtitwo.createstuffadditions.init.CreateSaModEntities;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 import net.furtitwo.createstuffadditions.init.CreateSaModBlocks;
+import net.furtitwo.createstuffadditions.init.ModCapabilities;
+import net.furtitwo.createstuffadditions.compat.accessories.Accessories;
+import net.furtitwo.createstuffadditions.fuel.BulkInsert;
+import net.furtitwo.createstuffadditions.logic.armor.NetheriteFireImmunity;
+import net.furtitwo.createstuffadditions.logic.armor.SlimeArmor;
+import net.furtitwo.createstuffadditions.logic.event.ConfigSync;
+import net.furtitwo.createstuffadditions.logic.event.DevPlayerDrops;
+import net.furtitwo.createstuffadditions.network.BulkInsertMessage;
+import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
+import net.furtitwo.createstuffadditions.network.DecreaseReachMessage;
+import net.furtitwo.createstuffadditions.network.FlyingMessage;
+import net.furtitwo.createstuffadditions.network.IncreaseReachMessage;
 
-import java.util.function.Supplier;
-import java.util.function.Function;
-import java.util.function.BiConsumer;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.List;
 import java.util.Collection;
 import java.util.ArrayList;
 
-@Mod("create_sa")
-public class CreateSaMod {
+/**
+ * Fabric main entrypoint (was the Forge {@code @Mod("create_sa")} class).
+ * The Forge SimpleChannel ({@code PACKET_HANDLER} / {@code addNetworkMessage}) is gone: packets are registered by
+ * the mod's network class (Fabric Networking API). Client setup is done by the {@code client} entrypoint
+ * ({@code client.CreateSaClient}), no longer called from here.
+ */
+public class CreateSaMod implements ModInitializer {
 	public static final Logger LOGGER = LogManager.getLogger(CreateSaMod.class);
 	public static final String MODID = "create_sa";
 
-	public CreateSaMod() {
-		MinecraftForge.EVENT_BUS.register(this);
-		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CreateSaConfigConfiguration.SPEC, "create-stuff-additions.toml");
-		IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-		CreateSaModSounds.REGISTRY.register(modEventBus);
-		CreateSaModBlocks.REGISTRY.register(modEventBus);
+	@Nullable
+	private static MinecraftServer server;
 
-		CreateSaModItems.REGISTRY.register(modEventBus);
-		CreateSaModEntities.REGISTRY.register(modEventBus);
-		CreateSaModEnchantments.REGISTRY.register(modEventBus);
-		CreateSaModTabs.REGISTRY.register(modEventBus);
+	@Override
+	public void onInitialize() {
+		ForgeConfigRegistry.INSTANCE.register(MODID, ModConfig.Type.COMMON, CreateSaConfigConfiguration.SPEC, "create-stuff-additions.toml");
 
-		CreateSaModMenus.REGISTRY.register(modEventBus);
-		CreateSaModParticleTypes.REGISTRY.register(modEventBus);
-		Curios.init(modEventBus);
-		if (FMLEnvironment.dist.isClient())
-			net.furtitwo.createstuffadditions.client.CreateSaClient.init();
+		// Registration happens when each init class is loaded (RegistryEntry registers immediately): keep this order.
+		CreateSaModSounds.init();
+		CreateSaModBlocks.init();
+		CreateSaModItems.init();
+		CreateSaModEntities.init();
+		CreateSaModEnchantments.init();
+		CreateSaModTabs.init();
+		CreateSaModMenus.init();
+		CreateSaModParticleTypes.init();
+
+		// Other units hook in here (network payloads, Accessories compat, item fluid storages, events...).
+
+		// Network: C2S payload types + server receivers (common side, before any client receiver)
+		FlyingMessage.register();
+		IncreaseReachMessage.register();
+		DecreaseReachMessage.register();
+		BulkInsertMessage.register();
+		CreateSaModVariables.init();
+
+		// Item fluid storages (FluidStorage.ITEM): iterates BuiltInRegistries.ITEM, items must be registered
+		ModCapabilities.register();
+
+		// Server events
+		BulkInsert.init();
+		NetheriteFireImmunity.register();
+		SlimeArmor.register();
+		ConfigSync.register();
+		DevPlayerDrops.register();
+
+		// Optional Accessories compat (was Curios), after item registration
+		Accessories.init();
+
+		ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			server = null;
+			workQueue.clear();
+		});
+		ServerTickEvents.END_SERVER_TICK.register(s -> tick());
 	}
 
-	private static final String PROTOCOL_VERSION = "1";
-	public static final SimpleChannel PACKET_HANDLER = NetworkRegistry.newSimpleChannel(new ResourceLocation(MODID, MODID), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
-	private static int messageID = 0;
-
-	public static <T> void addNetworkMessage(Class<T> messageType, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder, BiConsumer<T, Supplier<NetworkEvent.Context>> messageConsumer) {
-		PACKET_HANDLER.registerMessage(messageID, messageType, encoder, decoder, messageConsumer);
-		messageID++;
+	/** Replacement for Forge's {@code ServerLifecycleHooks.getCurrentServer()}; null when no server is running. */
+	@Nullable
+	public static MinecraftServer getServer() {
+		return server;
 	}
 
 	private static final Collection<Tuple<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
 
+	/** Runs {@code action} after {@code tick} server ticks. Ignored when not called on the server thread (as on Forge). */
 	public static void queueServerWork(int tick, Runnable action) {
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER)
+		MinecraftServer current = server;
+		if (current != null && current.isSameThread())
 			workQueue.add(new Tuple<>(action, tick));
 	}
 
-	@SubscribeEvent
-	public void tick(TickEvent.ServerTickEvent event) {
-		if (event.phase != TickEvent.Phase.END)
-			return;
+	private static void tick() {
 		List<Tuple<Runnable, Integer>> actions = new ArrayList<>();
 		workQueue.forEach(work -> {
 			work.setB(work.getB() - 1);

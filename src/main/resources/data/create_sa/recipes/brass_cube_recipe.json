@@ -8,7 +8,7 @@
   ],
   "key": {
     "a": {
-      "tag": "forge:ingots/brass"
+      "tag": "c:brass_ingots"
     },
     "b": {
       "item": "minecraft:netherite_ingot"

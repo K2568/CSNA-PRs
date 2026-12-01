@@ -1,18 +1,23 @@
 package net.furtitwo.createstuffadditions.init;
 
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
-import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.core.registries.Registries;
 
+import net.furtitwo.createstuffadditions.util.RegistryEntry;
 import net.furtitwo.createstuffadditions.world.inventory.VaultModuleGUIMenu;
 import net.furtitwo.createstuffadditions.world.inventory.BrassDroneGUIMenu;
-import net.furtitwo.createstuffadditions.CreateSaMod;
 
+/**
+ * Menus opened with extra data: ExtendedScreenHandlerType hands the client the FriendlyByteBuf written by the
+ * server's ExtendedScreenHandlerFactory.writeScreenOpeningData (was IForgeMenuType.create + NetworkHooks.openScreen).
+ */
 public class CreateSaModMenus {
-	public static final DeferredRegister<MenuType<?>> REGISTRY = DeferredRegister.create(Registries.MENU, CreateSaMod.MODID);
-	public static final RegistryObject<MenuType<BrassDroneGUIMenu>> BRASS_DRONE_GUI = REGISTRY.register("brass_drone_gui", () -> IForgeMenuType.create(BrassDroneGUIMenu::new));
-	public static final RegistryObject<MenuType<VaultModuleGUIMenu>> VAULT_MODULE_GUI = REGISTRY.register("vault_module_gui", () -> IForgeMenuType.create(VaultModuleGUIMenu::new));
+	public static final RegistryEntry<MenuType<BrassDroneGUIMenu>> BRASS_DRONE_GUI = RegistryEntry.register(BuiltInRegistries.MENU, "brass_drone_gui", () -> new ExtendedScreenHandlerType<>(BrassDroneGUIMenu::new));
+	public static final RegistryEntry<MenuType<VaultModuleGUIMenu>> VAULT_MODULE_GUI = RegistryEntry.register(BuiltInRegistries.MENU, "vault_module_gui", () -> new ExtendedScreenHandlerType<>(VaultModuleGUIMenu::new));
+
+	/** Forces class loading (and so registration) from {@code CreateSaMod.onInitialize()}. */
+	public static void init() {
+	}
 }

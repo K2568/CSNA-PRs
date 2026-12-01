@@ -1,6 +1,7 @@
 package net.furtitwo.createstuffadditions.logic.drone;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -14,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 
+import net.furtitwo.createstuffadditions.entity.PersistentDataHolder;
+
 import javax.annotation.Nullable;
 
 /**
@@ -21,6 +24,14 @@ import javax.annotation.Nullable;
  */
 public final class DroneCommon {
 	private DroneCommon() {
+	}
+
+	/**
+	 * Replaces Forge's {@code Entity.getPersistentData()}: Porting-Lib's {@code getCustomData()} (saved under "ForgeData"),
+	 * the same store the renderers read through {@code PersistentDataHolder#getPersistentData()}.
+	 */
+	public static CompoundTag persistentData(Entity entity) {
+		return PersistentDataHolder.of(entity);
 	}
 
 	/** True when the entity is a player in creative mode (works on both logical sides). */

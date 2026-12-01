@@ -1,9 +1,9 @@
 
 package net.furtitwo.createstuffadditions.item;
 
-import javax.annotation.Nullable;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+import org.jetbrains.annotations.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.UseAnim;
@@ -31,7 +31,7 @@ public class CopperMagnetItem extends Item {
 	}
 
 	@Override
-	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(ItemStack itemstack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
 		super.appendHoverText(itemstack, tooltipLevel, list, flag);
 		if (Screen.hasShiftDown()) {

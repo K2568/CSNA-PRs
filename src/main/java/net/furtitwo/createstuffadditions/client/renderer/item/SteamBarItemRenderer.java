@@ -2,8 +2,7 @@ package net.furtitwo.createstuffadditions.client.renderer.item;
 
 import org.joml.Matrix4f;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -31,13 +30,9 @@ public class SteamBarItemRenderer extends CustomRenderedItemModelRenderer {
 	public static void renderBars(ItemStack stack, PoseStack ms, MultiBufferSource buffer, int light) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		float fuel = 0f;
-		float water = 0f;
-		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
-		if (handler != null) {
-			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
-			water = Math.round(handler.getFluidInTank(1).getAmount() * 0.1f);
-		}
+		// PORT: Forge FLUID_HANDLER_ITEM capability -> FuelStorage.amount (mB, 0 when the tank is missing)
+		float fuel = Math.round(FuelStorage.amount(stack, 0) * 0.1f);
+		float water = Math.round(FuelStorage.amount(stack, 1) * 0.1f);
 		float max = (float) CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity;
 		float fuelRatio = Mth.clamp(fuel / max, 0f, 1f);
 		float waterRatio = Mth.clamp(water / max, 0f, 1f);

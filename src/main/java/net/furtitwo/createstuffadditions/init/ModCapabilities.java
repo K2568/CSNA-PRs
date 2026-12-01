@@ -1,79 +1,110 @@
 package net.furtitwo.createstuffadditions.init;
 
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.capabilities.Capability;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+
 import net.minecraftforge.common.ForgeConfigSpec;
 
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import org.apache.logging.log4j.LogManager;
 import net.furtitwo.createstuffadditions.configuration.CreateSaConfigConfiguration;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 /**
- * Fluid tanks of the mod's items (tanks, gadgets, every FuelableItem), attached to each stack.
+ * Fluid tanks of the mod's items (tanks, gadgets, every FuelableItem).
  * Same capacities as the 1.21 version (config value in display units x 10 = mB).
+ * <p>
+ * PORT: the Forge version attached a {@code FLUID_HANDLER_ITEM} capability to each stack
+ * ({@code AttachCapabilitiesEvent<ItemStack>}). On Fabric:
+ * <ul>
+ * <li>the mod reads its tanks with {@link #handler(ItemStack)} (a view over the stack NBT, same keys);</li>
+ * <li>other mods (Create spouts / item drains...) get them through {@code FluidStorage.ITEM}, registered by {@link #register()}.</li>
+ * </ul>
  */
-@Mod.EventBusSubscriber
-public class ModCapabilities {
-	private static final ResourceLocation ID = new ResourceLocation("create_sa", "fluid_tanks");
+public final class ModCapabilities {
+	private ModCapabilities() {
+	}
 
-	@SubscribeEvent
-	public static void attachItemCaps(AttachCapabilitiesEvent<ItemStack> event) {
-		ItemStack stack = event.getObject();
-		Item item = stack.getItem();
-		FuelType type;
-		int capacity;
-		if (item == CreateSaModItems.SMALL_FILLING_TANK.get() || item == CreateSaModItems.SMALL_FUELING_TANK.get()) {
-			capacity = mb(CreateSaConfigConfiguration.SMALLTANKCAPACITY, 800);
-			type = item == CreateSaModItems.SMALL_FILLING_TANK.get() ? FuelType.HYDRAULIC : FuelType.HEAT;
-		} else if (item == CreateSaModItems.MEDIUM_FILLING_TANK.get() || item == CreateSaModItems.MEDIUM_FUELING_TANK.get()) {
-			capacity = mb(CreateSaConfigConfiguration.MEDIUMTANKCAPACITY, 1600);
-			type = item == CreateSaModItems.MEDIUM_FILLING_TANK.get() ? FuelType.HYDRAULIC : FuelType.HEAT;
-		} else if (item == CreateSaModItems.LARGE_FILLING_TANK.get() || item == CreateSaModItems.LARGE_FUELING_TANK.get()) {
-			capacity = mb(CreateSaConfigConfiguration.LARGETANKCAPACITY, 3200);
-			type = item == CreateSaModItems.LARGE_FILLING_TANK.get() ? FuelType.HYDRAULIC : FuelType.HEAT;
-		} else {
-			// Gadgets not yet on the FuelableItem API, then every FuelableItem (jetpacks, exoskeletons, ...)
-			if (item == CreateSaModItems.BLOCK_PICKER.get())
-				type = FuelType.HYDRAULIC;
-			else if (item == CreateSaModItems.GRAPPLIN_WHISK.get() || item == CreateSaModItems.FLAMETHROWER.get())
-				type = FuelType.HEAT;
-			else if (item == CreateSaModItems.PORTABLE_DRILL.get())
-				type = FuelType.STEAM;
-			else if (item instanceof FuelableItem fuelable)
-				type = fuelable.getFuelType();
-			else
-				return;
-			capacity = mb(CreateSaConfigConfiguration.GADGETCAPACITY, 1600);
+	/** Tank layout of an item: fuel type and capacity of each tank, in mB. */
+	private record Layout(FuelType type, int capacity) {
+		int[] capacities() {
+			int[] capacities = new int[type.tankCount()];
+			Arrays.fill(capacities, capacity);
+			return capacities;
 		}
-		int[] capacities = new int[type.tankCount()];
-		java.util.Arrays.fill(capacities, capacity);
-		event.addCapability(ID, new Provider(new CustomFluidHandlerItemStack(stack, capacities, type.fluidTags())));
+	}
+
+	/**
+	 * Registers the Fabric Transfer API provider for every item that has tanks.
+	 * Call from {@code CreateSaMod.onInitialize()} after {@code CreateSaModItems} is loaded.
+	 */
+	public static void register() {
+		Item[] items = BuiltInRegistries.ITEM.stream().filter(item -> typeOf(item) != null).toArray(Item[]::new);
+		if (items.length == 0) {
+			LogManager.getLogger(ModCapabilities.class).warn("No fluid tank item found: ModCapabilities.register() called before the items were registered?");
+			return;
+		}
+		FluidStorage.ITEM.registerForItems((stack, context) -> {
+			Layout layout = layout(context.getItemVariant().getItem());
+			return layout == null ? null : CustomFluidHandlerItemStack.storage(context, layout.capacities(), layout.type().fluidTags());
+		}, items);
+	}
+
+	/** The tanks of {@code stack}, read and written directly on the stack, or null if the item has none. */
+	@Nullable
+	public static CustomFluidHandlerItemStack handler(ItemStack stack) {
+		if (stack.isEmpty())
+			return null;
+		Layout layout = layout(stack.getItem());
+		return layout == null ? null : new CustomFluidHandlerItemStack(stack, layout.capacities(), layout.type().fluidTags());
+	}
+
+	@Nullable
+	private static FuelType typeOf(Item item) {
+		if (item == CreateSaModItems.SMALL_FILLING_TANK.get() || item == CreateSaModItems.MEDIUM_FILLING_TANK.get() || item == CreateSaModItems.LARGE_FILLING_TANK.get())
+			return FuelType.HYDRAULIC;
+		if (item == CreateSaModItems.SMALL_FUELING_TANK.get() || item == CreateSaModItems.MEDIUM_FUELING_TANK.get() || item == CreateSaModItems.LARGE_FUELING_TANK.get())
+			return FuelType.HEAT;
+		// Gadgets not yet on the FuelableItem API, then every FuelableItem (jetpacks, exoskeletons, ...)
+		if (item == CreateSaModItems.BLOCK_PICKER.get())
+			return FuelType.HYDRAULIC;
+		if (item == CreateSaModItems.GRAPPLIN_WHISK.get() || item == CreateSaModItems.FLAMETHROWER.get())
+			return FuelType.HEAT;
+		if (item == CreateSaModItems.PORTABLE_DRILL.get())
+			return FuelType.STEAM;
+		if (item instanceof FuelableItem fuelable)
+			return fuelable.getFuelType();
+		return null;
+	}
+
+	@Nullable
+	private static Layout layout(Item item) {
+		FuelType type = typeOf(item);
+		if (type == null)
+			return null;
+		int capacity;
+		if (item == CreateSaModItems.SMALL_FILLING_TANK.get() || item == CreateSaModItems.SMALL_FUELING_TANK.get())
+			capacity = mb(CreateSaConfigConfiguration.SMALLTANKCAPACITY, 800);
+		else if (item == CreateSaModItems.MEDIUM_FILLING_TANK.get() || item == CreateSaModItems.MEDIUM_FUELING_TANK.get())
+			capacity = mb(CreateSaConfigConfiguration.MEDIUMTANKCAPACITY, 1600);
+		else if (item == CreateSaModItems.LARGE_FILLING_TANK.get() || item == CreateSaModItems.LARGE_FUELING_TANK.get())
+			capacity = mb(CreateSaConfigConfiguration.LARGETANKCAPACITY, 3200);
+		else
+			capacity = mb(CreateSaConfigConfiguration.GADGETCAPACITY, 1600);
+		return new Layout(type, capacity);
 	}
 
 	/** Config value in display units to mB; the default while the config is not loaded yet (stacks made at startup). */
 	private static int mb(ForgeConfigSpec.ConfigValue<Double> value, double fallback) {
 		double units = CreateSaConfigConfiguration.SPEC.isLoaded() ? value.get() : fallback;
 		return (int) Math.round(units) * 10;
-	}
-
-	private record Provider(CustomFluidHandlerItemStack handler) implements ICapabilityProvider {
-		@Override
-		public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-			return ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(cap, LazyOptional.of(() -> (IFluidHandlerItem) handler));
-		}
 	}
 }

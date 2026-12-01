@@ -1,11 +1,10 @@
 package net.furtitwo.createstuffadditions.network;
 
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -13,46 +12,38 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.nbt.CompoundTag;
 
 import net.furtitwo.createstuffadditions.CreateSaMod;
 
-import java.util.function.Supplier;
+import java.util.Collection;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class CreateSaModVariables {
 	public static double db_y = 0;
 	public static double db_z = 0;
 	public static double db_x = 0;
 
-	@SubscribeEvent
-	public static void init(FMLCommonSetupEvent event) {
-		CreateSaMod.addNetworkMessage(SavedDataSyncMessage.class, SavedDataSyncMessage::buffer, SavedDataSyncMessage::new, SavedDataSyncMessage::handler);
-	}
-
-	@Mod.EventBusSubscriber
-	public static class EventBusVariableHandlers {
-		@SubscribeEvent
-		public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-			if (event.getEntity() instanceof ServerPlayer player) {
-				SavedData mapdata = MapVariables.get(event.getEntity().level());
-				SavedData worlddata = WorldVariables.get(event.getEntity().level());
-				if (mapdata != null)
-					CreateSaMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), new SavedDataSyncMessage(0, mapdata));
-				if (worlddata != null)
-					CreateSaMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), new SavedDataSyncMessage(1, worlddata));
-			}
-		}
-
-		@SubscribeEvent
-		public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-			if (event.getEntity() instanceof ServerPlayer player) {
-				SavedData worlddata = WorldVariables.get(event.getEntity().level());
-				if (worlddata != null)
-					CreateSaMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), new SavedDataSyncMessage(1, worlddata));
-			}
-		}
+	/**
+	 * Common side (onInitialize): sends the saved data to players joining or changing dimension.
+	 * The S2C receiver is registered on the client by {@code client.CreateSaClientNetwork.init()}.
+	 */
+	public static void init() {
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.getPlayer();
+			SavedData mapdata = MapVariables.get(player.level());
+			SavedData worlddata = WorldVariables.get(player.level());
+			if (mapdata != null)
+				new SavedDataSyncMessage(0, mapdata).sendTo(player);
+			if (worlddata != null)
+				new SavedDataSyncMessage(1, worlddata).sendTo(player);
+		});
+		ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+			SavedData worlddata = WorldVariables.get(destination);
+			if (worlddata != null)
+				new SavedDataSyncMessage(1, worlddata).sendTo(player);
+		});
 	}
 
 	public static class WorldVariables extends SavedData {
@@ -75,7 +66,7 @@ public class CreateSaModVariables {
 		public void syncData(LevelAccessor world) {
 			this.setDirty();
 			if (world instanceof ServerLevel level)
-				CreateSaMod.PACKET_HANDLER.send(PacketDistributor.DIMENSION.with(level::dimension), new SavedDataSyncMessage(1, this));
+				new SavedDataSyncMessage(1, this).sendTo(PlayerLookup.world(level));
 		}
 
 		static WorldVariables clientSide = new WorldVariables();
@@ -183,8 +174,8 @@ public class CreateSaModVariables {
 
 		public void syncData(LevelAccessor world) {
 			this.setDirty();
-			if (world instanceof Level && !world.isClientSide())
-				CreateSaMod.PACKET_HANDLER.send(PacketDistributor.ALL.noArg(), new SavedDataSyncMessage(0, this));
+			if (world instanceof ServerLevel level)
+				new SavedDataSyncMessage(0, this).sendTo(PlayerLookup.all(level.getServer()));
 		}
 
 		static MapVariables clientSide = new MapVariables();
@@ -198,7 +189,10 @@ public class CreateSaModVariables {
 		}
 	}
 
+	/** Server to client: replaces the client copy of the map (type 0) or world (type 1) variables. */
 	public static class SavedDataSyncMessage {
+		public static final ResourceLocation ID = new ResourceLocation(CreateSaMod.MODID, "saved_data_sync");
+
 		private final int type;
 		private SavedData data;
 
@@ -221,21 +215,29 @@ public class CreateSaModVariables {
 
 		public static void buffer(SavedDataSyncMessage message, FriendlyByteBuf buffer) {
 			buffer.writeInt(message.type);
-			if (message.data != null)
-				buffer.writeNbt(message.data.save(new CompoundTag()));
+			// writeNbt(null) writes the "no tag" marker, read back as null (the Forge version wrote nothing, which broke decoding)
+			buffer.writeNbt(message.data != null ? message.data.save(new CompoundTag()) : null);
 		}
 
-		public static void handler(SavedDataSyncMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
-			NetworkEvent.Context context = contextSupplier.get();
-			context.enqueueWork(() -> {
-				if (!context.getDirection().getReceptionSide().isServer() && message.data != null) {
-					if (message.type == 0)
-						MapVariables.clientSide = (MapVariables) message.data;
-					else
-						WorldVariables.clientSide = (WorldVariables) message.data;
-				}
-			});
-			context.setPacketHandled(true);
+		public void sendTo(ServerPlayer player) {
+			FriendlyByteBuf buf = PacketByteBufs.create();
+			buffer(this, buf);
+			ServerPlayNetworking.send(player, ID, buf);
+		}
+
+		public void sendTo(Collection<ServerPlayer> players) {
+			for (ServerPlayer player : players)
+				sendTo(player);
+		}
+
+		/** Client side: called on the client thread by the receiver registered in {@code client.CreateSaClientNetwork}. */
+		public void applyOnClient() {
+			if (data == null)
+				return;
+			if (type == 0)
+				MapVariables.clientSide = (MapVariables) data;
+			else
+				WorldVariables.clientSide = (WorldVariables) data;
 		}
 	}
 }

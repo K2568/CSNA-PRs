@@ -1,12 +1,12 @@
 package net.furtitwo.createstuffadditions.logic.armor;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,35 +19,44 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import net.furtitwo.createstuffadditions.CreateSaMod;
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 
 /**
  * Slime armour. Boots: no fall damage and bounce back up on landing (sneak to stop bouncing).
  * Helmet: cling to a ceiling right above the head, and bounce off walls when flying into them with an elytra.
  */
-@Mod.EventBusSubscriber
 public final class SlimeArmor {
-	/** Downward speed of the last airborne tick, in the player's persistent data. */
-	private static final String FALL_SPEED_KEY = "slimeFalling";
+	/**
+	 * Downward speed of the last airborne tick. PORT: was the "slimeFalling" key of Forge's getPersistentData();
+	 * now a transient Fabric data attachment (both sides, not saved: it only matters between two ticks).
+	 */
+	private static final AttachmentType<Double> FALL_SPEED = AttachmentRegistry.create(new ResourceLocation(CreateSaMod.MODID, "slime_falling"));
 	private static final double MIN_BOUNCE_SPEED = 0.25;
 	private static final double BOUNCE_FACTOR = 0.75;
 
 	private SlimeArmor() {
 	}
 
+	/** Called from {@code onInitialize}: registers the attachment (class load) and the damage listener. */
+	public static void register() {
+		// PORT: LivingAttackEvent (cancelable, start of LivingEntity.hurt) -> ServerLivingEntityEvents.ALLOW_DAMAGE (return false = cancel).
+		// Fabric fires it on the server only (the bounce velocity reaches the client through the hurt-marked motion sync).
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(SlimeArmor::onIncomingDamage);
+	}
+
 	/** Worn tick of the slime boots (both sides). */
 	public static void onBootsTick(Level level, Player player) {
-		CompoundTag data = player.getPersistentData();
 		if (player.isShiftKeyDown()) {
-			data.putDouble(FALL_SPEED_KEY, 0);
+			player.setAttached(FALL_SPEED, 0.0);
 			return;
 		}
 		player.fallDistance = 0;
 		if (!player.onGround()) {
-			data.putDouble(FALL_SPEED_KEY, -player.getDeltaMovement().y());
+			player.setAttached(FALL_SPEED, -player.getDeltaMovement().y());
 			return;
 		}
-		double fallSpeed = data.getDouble(FALL_SPEED_KEY);
+		double fallSpeed = player.getAttachedOrElse(FALL_SPEED, 0.0);
 		if (fallSpeed <= MIN_BOUNCE_SPEED)
 			return;
 		Vec3 motion = player.getDeltaMovement();
@@ -71,15 +80,10 @@ public final class SlimeArmor {
 		player.setDeltaMovement(new Vec3(player.getDeltaMovement().x(), 0.1, player.getDeltaMovement().z()));
 	}
 
-	/** Flying into a wall with the slime helmet: cancel the damage, take 0.2 instead and bounce back. */
-	@SubscribeEvent
-	public static void onIncomingDamage(LivingAttackEvent event) {
-		LivingEntity entity = event.getEntity();
-		DamageSource source = event.getSource();
-		float amount = event.getAmount();
+	/** Flying into a wall with the slime helmet: cancel the damage (returns false), take 0.2 instead and bounce back. */
+	private static boolean onIncomingDamage(LivingEntity entity, DamageSource source, float amount) {
 		if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() != CreateSaModItems.SLIME_HELMET.get() || !source.is(DamageTypes.FLY_INTO_WALL) || amount <= 0.5)
-			return;
-		event.setCanceled(true);
+			return true;
 		Level level = entity.level();
 		playSlimeJump(level, entity, 1f);
 		// Re-enters this handler with 0.2, below the 0.5 threshold
@@ -90,6 +94,7 @@ public final class SlimeArmor {
 			ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
 			helmet.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
 		}
+		return false;
 	}
 
 	private static void playSlimeJump(Level level, LivingEntity entity, float volume) {
