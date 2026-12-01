@@ -106,6 +106,18 @@ public final class ChestplateVisuals {
 			f.part(BRASS_COG, b -> b.translate(x * PX, 12.5f * PX, -0.5f * PX).rotateZ(-HALF_PI).center().rotateY(f.angle(f.spin())).uncenter());
 	}
 
+	/**
+	 * Curios back jetpack (not a chestplate, so not in the map; rendered by the Curios renderer).
+	 * Two propellers upright like on the andesite jetpack: the stick pokes out of the top bar, the blade stays inside
+	 * the side tanks. Plus the cog on the back of the pack, at the places of the old model's shafts and cogwheel.
+	 */
+	public static void curiosJetpack(Frame f) {
+		float prop = f.flying() ? 20 : 0;
+		f.part(ANDESITE_JETPACK_PROPELLER, b -> b.translate(3 * PX, -0.05f * PX, 1.95f * PX).center().rotateY(f.angle(prop)).uncenter());
+		f.part(ANDESITE_JETPACK_PROPELLER, b -> b.translate(-3 * PX, -0.05f * PX, 1.95f * PX).center().rotateY(f.angle(-prop)).uncenter());
+		f.part(BRASS_COG, b -> b.translate(0, -3.5f * PX, 14.45f * PX).rotateX(-HALF_PI).center().rotateY(f.angle(f.spin())).uncenter());
+	}
+
 	private static void copperJetpack(Frame f) {
 		f.part(STONE_COG, b -> b.translate(0, -3.5f * PX, 15 * PX).rotateX(-HALF_PI).center().rotateY(f.angle(f.spin())).uncenter());
 	}

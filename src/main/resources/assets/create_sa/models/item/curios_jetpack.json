@@ -1,0 +1,7 @@
+{
+  "parent": "create_sa:custom/curios_jetpack_item",
+  "textures": {
+    "1": "create_sa:block/curios_jetpack",
+    "particle": "create_sa:item/curios_jetpack"
+  }
+}

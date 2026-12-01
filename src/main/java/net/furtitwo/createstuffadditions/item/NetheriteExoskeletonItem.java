@@ -17,7 +17,7 @@ public class NetheriteExoskeletonItem extends ExoskeletonItem {
 	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/entities/netherite_exoskeleton.png");
 
 	public NetheriteExoskeletonItem() {
-		super(CSAArmorMaterials.BRASS_EXOSKELETON, new Properties().fireResistant(), FuelType.STEAM, "netherite_exoskeleton", true,
+		super(CSAArmorMaterials.NETHERITE_EXOSKELETON, new Properties().fireResistant(), FuelType.STEAM, "netherite_exoskeleton", true,
 				List.of(new Effect(MobEffects.DAMAGE_BOOST, 18, 0), new Effect(MobEffects.DIG_SPEED, 19, 0)), 80, ResourceLocation.parse("create_sa:steam_noise"), 0.1f, 2f);
 	}
 

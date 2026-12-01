@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 
 import net.furtitwo.createstuffadditions.CreateSaMod;
+import net.furtitwo.createstuffadditions.compat.curios.Curios;
 
 public class CreateSaModTabs {
 	public static final DeferredRegister<CreativeModeTab> REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateSaMod.MODID);
@@ -89,6 +90,8 @@ public class CreateSaModTabs {
 				tabData.accept(CreateSaModItems.BLOCK_PICKER.get());
 				tabData.accept(CreateSaModBlocks.BRASS_CUBE.get().asItem());
 				tabData.accept(CreateSaModItems.NETHERITE_JETPACK_CHESTPLATE.get());
+				if (Curios.isLoaded())
+					tabData.accept(CreateSaModItems.CURIOS_JETPACK.get());
 				tabData.accept(CreateSaModItems.NETHERITE_EXOSKELETON_CHESTPLATE.get());
 			}).build());
 }

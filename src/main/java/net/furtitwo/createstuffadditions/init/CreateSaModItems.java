@@ -127,6 +127,9 @@ public class CreateSaModItems {
 	public static final DeferredItem<Item> BRASS_CUBE = block(CreateSaModBlocks.BRASS_CUBE);
 	public static final DeferredItem<Item> CHAINS = REGISTRY.register("chains", ChainsItem::new);
 	public static final DeferredItem<Item> NETHERITE_JETPACK_CHESTPLATE = REGISTRY.register("netherite_jetpack_chestplate", NetheriteJetpackItem::new);
+	// Curios back-slot jetpack: always registered (world/registry safe), only craftable and listed when Curios is loaded
+	public static final DeferredItem<Item> CURIOS_JETPACK = REGISTRY.register("curios_jetpack", CuriosJetpackItem::new);
+	public static final DeferredItem<Item> INCOMPLETE_CURIOS_JETPACK = incomplete("incomplete_curios_jetpack", 1);
 	public static final DeferredItem<Item> NETHERITE_EXOSKELETON_CHESTPLATE = REGISTRY.register("netherite_exoskeleton_chestplate", NetheriteExoskeletonItem::new);
 
 	// ---- helpers ----

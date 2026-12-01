@@ -1,0 +1,68 @@
+package net.furtitwo.createstuffadditions.item;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
+
+import net.furtitwo.createstuffadditions.fuel.FuelType;
+import net.furtitwo.createstuffadditions.item.armor.CSAArmorMaterials;
+import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * Steam jetpack worn in the Curios "back" slot, so the chest slot stays free for real armour.
+ * Same flight model and stats as the brass jetpack. The item itself never references Curios: the curio behaviour
+ * (tick, renderer) is attached by {@code compat.curios} only when Curios is loaded, and the item is only craftable then.
+ * It can never be worn as a chestplate (no chest slot, no armour attributes).
+ */
+public class CuriosJetpackItem extends JetpackItem {
+	public static final String TEXTURE_PREFIX = "create_sa:textures/entities/curios_jetpack/curios_jetpack_";
+	private static final ResourceLocation TEXTURE = ResourceLocation.parse(TEXTURE_PREFIX + "1.png");
+
+	public CuriosJetpackItem() {
+		super(CSAArmorMaterials.BRASS_JETPACK, new Item.Properties(), FuelType.STEAM, "curios_jetpack", false, BrassJetpackItem.STATS);
+	}
+
+	/** Called every tick by the Curios back slot on both sides, like {@code inventoryTick} for a worn chestplate. */
+	public void tickInCurioSlot(ItemStack stack, Player player) {
+		tickWorn(stack, player.level(), player);
+	}
+
+	/** Main hand: the chest armour slot refuses it ({@code canEquip}) and right-click / dispensers never put it there. */
+	@Override
+	public @Nullable EquipmentSlot getEquipmentSlot(ItemStack stack) {
+		return EquipmentSlot.MAINHAND;
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		return InteractionResultHolder.pass(player.getItemInHand(hand));
+	}
+
+	@Override
+	public ItemAttributeModifiers getDefaultAttributeModifiers() {
+		return ItemAttributeModifiers.EMPTY;
+	}
+
+	@Override
+	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+		return TEXTURE;
+	}
+
+	@Override
+	protected void appendShiftLines(@Nullable Level level, List<Component> list) {
+		list.add(Component.translatable("item_desc.curios_jetpack.slot"));
+	}
+}

@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,6 +20,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -84,7 +87,16 @@ public final class GrapplinHook {
 			tag.putDouble(Y, pos.getY());
 			tag.putDouble(Z, pos.getZ());
 		});
+		anchorEffect(level, pos);
 		return true;
+	}
+
+	/** Anchoring feedback: the hooked block's break particles and sound, plus a high-pitched ram impact. Server side, sent to every nearby client. */
+	private static void anchorEffect(Level level, BlockPos pos) {
+		if (level.isClientSide())
+			return;
+		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(level.getBlockState(pos)));
+		level.playSound(null, pos, SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 2, Mth.nextInt(level.getRandom(), 35, 45) * 0.1f);
 	}
 
 	/** Every tick while the whisk is held in a hand. */

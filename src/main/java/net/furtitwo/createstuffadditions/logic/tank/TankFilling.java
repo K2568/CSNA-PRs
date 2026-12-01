@@ -25,6 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.furtitwo.createstuffadditions.compat.curios.Curios;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
@@ -143,6 +144,7 @@ public final class TankFilling {
 			offer(living.getMainHandItem(), resource);
 			offer(living.getOffhandItem(), resource);
 			offer(living.getItemBySlot(EquipmentSlot.CHEST), resource);
+			offer(Curios.findFirst(living, stack -> stack.is(acceptingTag(resource))), resource);
 		}
 
 		private void offer(ItemStack target, FuelType.Resource resource) {

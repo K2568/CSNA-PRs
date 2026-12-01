@@ -22,6 +22,7 @@ public class CreateSaModModels {
 		event.registerLayerDefinition(Modelcopper_jetpack.LAYER_LOCATION, Modelcopper_jetpack::createBodyLayer);
 		event.registerLayerDefinition(Modelbrass_emitter.LAYER_LOCATION, Modelbrass_emitter::createBodyLayer);
 		event.registerLayerDefinition(Modelbrass_jetpack.LAYER_LOCATION, Modelbrass_jetpack::createBodyLayer);
+		event.registerLayerDefinition(Modelcurios_jetpack.LAYER_LOCATION, Modelcurios_jetpack::createBodyLayer);
 		event.registerLayerDefinition(Modelnetherite_exoskeleton.LAYER_LOCATION, Modelnetherite_exoskeleton::createBodyLayer);
 		event.registerLayerDefinition(Modelbrass_exoskeleton.LAYER_LOCATION, Modelbrass_exoskeleton::createBodyLayer);
 		event.registerLayerDefinition(Modeldrill_module.LAYER_LOCATION, Modeldrill_module::createBodyLayer);

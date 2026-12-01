@@ -44,7 +44,11 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 			return;
 		ChestplateVisual visual = ChestplateVisuals.get(item);
 		if (visual == null) return;
+		renderBack(ms, buffer, light, entity, model, stack, item, visual.back());
+	}
 
+	/** Renders {@code back} at the back anchor of {@code model}'s body. Also used by the Curios back jetpack renderer. */
+	public static void renderBack(PoseStack ms, MultiBufferSource buffer, int light, LivingEntity entity, HumanoidModel<?> model, ItemStack stack, FuelableChestplateItem item, ChestplateVisual.PartialRenderer back) {
 		boolean fueled = item.hasFuel(stack);
 		boolean flying = fueled && FuelStorage.isFlying(stack);
 		float spin = flying ? FLYING_SPIN : idleSpin(item, stack, entity);
@@ -53,7 +57,7 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 		model.body.translateAndRotate(ms);
 		ms.translate(-1 / 2f, 10 / 16f, 1f);
 		ms.scale(1, -1, -1);
-		visual.back().render(new ChestplateVisual.Frame(entity, stack, model, ms, buffer.getBuffer(Sheets.cutoutBlockSheet()), light, AnimationTickHolder.getRenderTime(entity.level()), flying, spin));
+		back.render(new ChestplateVisual.Frame(entity, stack, model, ms, buffer.getBuffer(Sheets.cutoutBlockSheet()), light, AnimationTickHolder.getRenderTime(entity.level()), flying, spin));
 		ms.popPose();
 	}
 

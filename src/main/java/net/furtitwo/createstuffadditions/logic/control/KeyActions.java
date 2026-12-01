@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
+import net.furtitwo.createstuffadditions.compat.curios.Curios;
 import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 
@@ -26,7 +27,7 @@ public final class KeyActions {
 
 	/** Flight key pressed / released: stores the flight wish while a jetpack is worn. */
 	public static void onFlyKey(Player player, boolean pressed) {
-		if (player.getItemBySlot(EquipmentSlot.CHEST).is(JETPACKS))
+		if (player.getItemBySlot(EquipmentSlot.CHEST).is(JETPACKS) || !Curios.findFirst(player, stack -> stack.is(JETPACKS)).isEmpty())
 			player.getPersistentData().putBoolean(JetpackItem.FLYING_KEY, pressed);
 	}
 

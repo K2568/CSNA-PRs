@@ -47,6 +47,15 @@ ordering="NONE"
 side="BOTH"
 
 
+# Optional: Curios accessory slots. Enables the Back Jetpack (worn in the "back" slot) and its recipe.
+[[dependencies.create_sa]]
+modId="curios"
+type="optional"
+versionRange="[9.0.0,)"
+ordering="NONE"
+side="BOTH"
+
+
 [[mixins]]
     config="mixins.create_sa.json"
 

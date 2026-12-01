@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.FriendlyByteBuf;
 
+import net.furtitwo.createstuffadditions.compat.curios.Curios;
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
 import net.furtitwo.createstuffadditions.init.CreateSaModTabs;
 import net.furtitwo.createstuffadditions.init.CreateSaModSounds;
@@ -54,6 +55,7 @@ public class CreateSaMod {
 
 		CreateSaModMenus.REGISTRY.register(modEventBus);
 		CreateSaModParticleTypes.REGISTRY.register(modEventBus);
+		Curios.init(modEventBus);
 
 		// Start of user code block mod init
 		// End of user code block mod init
