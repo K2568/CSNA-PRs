@@ -4,7 +4,7 @@ license="Academic Free License v3.0"
 
 [[mods]]
 modId="create_sa"
-version="2.1.0."
+version="${version}"
 displayName="Create Stuff 'N Additions"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/create-stuff-additions"
 logoFile="logo.png"

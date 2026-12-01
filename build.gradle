@@ -39,6 +39,15 @@ neoForge {
     }
 }
 
+// The mod version shown in game comes from `version` above (neoforge.mods.toml uses ${version})
+tasks.named('processResources', ProcessResources).configure {
+    def props = [version: project.version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
