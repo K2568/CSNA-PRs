@@ -4,6 +4,11 @@
  */
 package net.furtitwo.createstuffadditions.init;
 
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -93,5 +98,16 @@ public class CreateSaModTabs {
 				if (Curios.isLoaded())
 					tabData.accept(CreateSaModItems.CURIOS_JETPACK.get());
 				tabData.accept(CreateSaModItems.NETHERITE_EXOSKELETON_CHESTPLATE.get());
+				acceptEnchantedBooks(tabData);
 			}).build());
+
+	/** One enchanted book per enchantment of the mod, at its maximum level. */
+	private static void acceptEnchantedBooks(CreativeModeTab.Output output) {
+		List<Supplier<Enchantment>> enchantments = List.of(CreateSaModEnchantments.ABOVE_THE_CLOUDS, CreateSaModEnchantments.DIGGING, CreateSaModEnchantments.CHUNK_EATER,
+				CreateSaModEnchantments.GRAVITY_GUN, CreateSaModEnchantments.HELLFIRE, CreateSaModEnchantments.IMPACT);
+		for (Supplier<Enchantment> supplier : enchantments) {
+			Enchantment enchantment = supplier.get();
+			output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel())));
+		}
+	}
 }
