@@ -4,6 +4,11 @@
  */
 package net.furtitwo.createstuffadditions.init;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import java.util.List;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -93,5 +98,17 @@ public class CreateSaModTabs {
 				if (Curios.isLoaded())
 					tabData.accept(CreateSaModItems.CURIOS_JETPACK.get());
 				tabData.accept(CreateSaModItems.NETHERITE_EXOSKELETON_CHESTPLATE.get());
+				acceptEnchantedBooks(parameters, tabData);
 			}).build());
+
+	private static final List<String> ENCHANTMENTS = List.of("above_the_clouds", "digging", "chunk_eater", "gravity_gun", "hellfire", "impact");
+
+	private static void acceptEnchantedBooks(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+		parameters.holders().lookup(Registries.ENCHANTMENT).ifPresent(enchantments -> {
+			for (String name : ENCHANTMENTS) {
+				enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(CreateSaMod.MODID, name))).ifPresent(
+						enchantment -> output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.value().getMaxLevel()))));
+			}
+		});
+	}
 }
