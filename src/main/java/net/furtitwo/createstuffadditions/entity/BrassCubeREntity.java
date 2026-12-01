@@ -1,7 +1,7 @@
 
 package net.furtitwo.createstuffadditions.entity;
 
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.Level;
@@ -44,12 +44,12 @@ public class BrassCubeREntity extends PathfinderMob {
 
 	@Override
 	public SoundEvent getHurtSound(DamageSource ds) {
-		return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.metal.hit"));
+		return BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.metal.hit"));
 	}
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.metal.break"));
+		return BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.metal.break"));
 	}
 
 	@Override
@@ -59,7 +59,7 @@ public class BrassCubeREntity extends PathfinderMob {
 	}
 
 	@Override
-	public boolean ignoreExplosion(Explosion explosion) {
+	public boolean ignoreExplosion() {
 		return true;
 	}
 
@@ -75,8 +75,8 @@ public class BrassCubeREntity extends PathfinderMob {
 	}
 
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-		SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata, @Nullable CompoundTag tag) {
+		SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata, tag);
 		BrassCubeBehaviour.onSpawn(this);
 		return retval;
 	}
@@ -97,7 +97,7 @@ public class BrassCubeREntity extends PathfinderMob {
 		return true;
 	}
 
-	public static void init(RegisterSpawnPlacementsEvent event) {
+	public static void init() {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -107,7 +107,6 @@ public class BrassCubeREntity extends PathfinderMob {
 		builder = builder.add(Attributes.ARMOR, 0);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 3);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 16);
-		builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
 		return builder;
 	}
 }

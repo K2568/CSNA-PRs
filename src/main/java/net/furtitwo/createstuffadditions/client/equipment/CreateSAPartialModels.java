@@ -23,7 +23,7 @@ public final class CreateSAPartialModels {
 	}
 
 	private static PartialModel partial(String name) {
-		return PartialModel.of(ResourceLocation.fromNamespaceAndPath("create_sa", "partial/" + name));
+		return PartialModel.of(new ResourceLocation("create_sa", "partial/" + name));
 	}
 
 	public static void init() {

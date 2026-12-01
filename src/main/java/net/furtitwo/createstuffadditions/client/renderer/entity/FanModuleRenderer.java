@@ -16,8 +16,8 @@ public class FanModuleRenderer extends MobRenderer<FanModuleEntity, Modelfan_mod
 	@Override
 	public ResourceLocation getTextureLocation(FanModuleEntity entity) {
 		if (entity.getPersistentData().getBoolean("tagActive")) {
-			return ResourceLocation.parse("create_sa:textures/entities/fan_module_on.png");
+			return new ResourceLocation("create_sa:textures/entities/fan_module_on.png");
 		}
-		return ResourceLocation.parse("create_sa:textures/entities/fan_module_off.png");
+		return new ResourceLocation("create_sa:textures/entities/fan_module_off.png");
 	}
 }

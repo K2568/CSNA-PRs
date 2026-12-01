@@ -1,11 +1,13 @@
 {
   "required": true,
   "package": "net.furtitwo.createstuffadditions.mixins",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "NetheriteFireImuneMixin",
+    "NetheriteFireImuneMixin"
+  ],
+  "client": [
     "AbstractClientPlayerMixin"
   ],
-  "client": [],
-  "minVersion": "0.8"
+  "minVersion": "0.8",
+  "refmap": "mixins.create_sa.refmap.json"
 }

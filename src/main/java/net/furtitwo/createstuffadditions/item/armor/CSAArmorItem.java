@@ -31,15 +31,15 @@ public class CSAArmorItem extends ArmorItem {
 	@Nullable
 	private final BiConsumer<Level, Player> wornTick;
 
-	public CSAArmorItem(Supplier<Holder<ArmorMaterial>> material, ArmorItem.Type type, int durabilityMultiplier, boolean piglinNeutral, @Nullable String descKey,
+	public CSAArmorItem(Supplier<ArmorMaterial> material, ArmorItem.Type type, int durabilityMultiplier, boolean piglinNeutral, @Nullable String descKey,
 			@Nullable BiConsumer<Level, Player> wornTick) {
-		super(material.get(), type, new Item.Properties().durability(type.getDurability(durabilityMultiplier)));
+		super(material.get(), type, new Item.Properties().durability(CSAArmorMaterials.durability(type, durabilityMultiplier)));
 		this.piglinNeutral = piglinNeutral;
 		this.descKey = descKey;
 		this.wornTick = wornTick;
 	}
 
-	public CSAArmorItem(Supplier<Holder<ArmorMaterial>> material, ArmorItem.Type type, int durabilityMultiplier, boolean piglinNeutral) {
+	public CSAArmorItem(Supplier<ArmorMaterial> material, ArmorItem.Type type, int durabilityMultiplier, boolean piglinNeutral) {
 		this(material, type, durabilityMultiplier, piglinNeutral, null, null);
 	}
 
@@ -56,8 +56,8 @@ public class CSAArmorItem extends ArmorItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-		super.appendHoverText(stack, context, list, flag);
+	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag flag) {
+		super.appendHoverText(stack, level, list, flag);
 		if (descKey != null)
 			ShiftTooltip.append(list, null, descKey, null);
 	}

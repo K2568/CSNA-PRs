@@ -19,7 +19,7 @@ import net.furtitwo.createstuffadditions.fuel.FuelType;
 
 /** Heat jetpack: burns lava or fuel items, smoky, with an animated texture while flying. */
 public class AndesiteJetpackItem extends JetpackItem {
-	public static final Stats STATS = new Stats(v -> v.andesiteJetpackSpeed, v -> v.andesiteJetpackMaxHeight, 10, 10, 5, 3, 4, 0.15, 0.4, 0.2, 0.15, ResourceLocation.parse("entity.generic.extinguish_fire"), 0.02f, -4f);
+	public static final Stats STATS = new Stats(v -> v.andesiteJetpackSpeed, v -> v.andesiteJetpackMaxHeight, 10, 10, 5, 3, 4, 0.15, 0.4, 0.2, 0.15, new ResourceLocation("entity.generic.extinguish_fire"), 0.02f, -4f);
 	private static final ResourceLocation[] FRAMES = AnimatedArmorTextures.frames("create_sa:textures/entities/andesite_jetpack/andesite_jetpack_", 8);
 
 	public AndesiteJetpackItem() {
@@ -50,7 +50,7 @@ public class AndesiteJetpackItem extends JetpackItem {
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return AnimatedArmorTextures.pick(FRAMES, entity, FuelStorage.isFlying(stack) && hasFuel(stack));
 	}
 }

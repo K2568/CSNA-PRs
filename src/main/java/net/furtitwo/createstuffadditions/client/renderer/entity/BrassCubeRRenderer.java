@@ -16,8 +16,8 @@ public class BrassCubeRRenderer extends MobRenderer<BrassCubeREntity, Modelbrass
 	@Override
 	public ResourceLocation getTextureLocation(BrassCubeREntity entity) {
 		if (entity.getPersistentData().getBoolean("tagBall")) {
-			return ResourceLocation.parse("create_sa:textures/entities/balloon.png");
+			return new ResourceLocation("create_sa:textures/entities/balloon.png");
 		}
-		return ResourceLocation.parse("create_sa:textures/entities/brass_cube.png");
+		return new ResourceLocation("create_sa:textures/entities/brass_cube.png");
 	}
 }

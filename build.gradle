@@ -1,26 +1,20 @@
 plugins {
     id 'eclipse'
-    id 'net.neoforged.moddev' version '1.0.21'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.149'
 }
 
 version = '2.1.5.a'
+group = 'net.furtitwo.createstuffadditions'
 base.archivesName = "create_sa"
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-neoForge {
-    version = "21.1.267"
+legacyForge {
+    version = "1.20.1-47.4.10"
 
     runs {
         client {
             client()
-
-            def mcreatorJvmOptions = System.getenv('MCREATOR_JVM_OPTIONS')
-            if (mcreatorJvmOptions) {
-                mcreatorJvmOptions.split("\\s+").findAll { it.trim() }.each { arg ->
-                    jvmArgument(arg)
-                }
-            }
         }
         server {
             server()
@@ -33,17 +27,32 @@ neoForge {
     }
 
     mods {
-        testproject {
+        create_sa {
             sourceSet sourceSets.main
         }
     }
 }
 
-// The mod version shown in game comes from `version` above (neoforge.mods.toml uses ${version})
+mixin {
+    add sourceSets.main, 'mixins.create_sa.refmap.json'
+    config 'mixins.create_sa.json'
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+jar {
+    manifest.attributes([
+            'MixinConfigs': 'mixins.create_sa.json'
+    ])
+}
+
+// The mod version shown in game comes from `version` above (mods.toml uses ${version})
 tasks.named('processResources', ProcessResources).configure {
     def props = [version: project.version]
     inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') {
+    filesMatching('META-INF/mods.toml') {
         expand props
     }
 }
@@ -52,4 +61,4 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
-apply from: 'mcreator.gradle'
+apply from: 'dependencies.gradle'

@@ -84,7 +84,7 @@ public final class ChestplateVisuals {
 	}
 
 	private static ResourceLocation tex(String name) {
-		return ResourceLocation.fromNamespaceAndPath("create_sa", "textures/entities/" + name + ".png");
+		return new ResourceLocation("create_sa", "textures/entities/" + name + ".png");
 	}
 
 	// Back Layouts

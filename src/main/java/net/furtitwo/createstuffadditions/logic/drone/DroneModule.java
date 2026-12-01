@@ -1,13 +1,13 @@
 package net.furtitwo.createstuffadditions.logic.drone;
 
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +19,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.component.DataComponents;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 import net.furtitwo.createstuffadditions.entity.BrassDroneEntity;
@@ -150,7 +149,7 @@ public abstract class DroneModule {
 
 	@Nullable
 	private static IItemHandlerModifiable inventoryOf(Entity module) {
-		return module.getCapability(Capabilities.ItemHandler.ENTITY, null) instanceof IItemHandlerModifiable handler ? handler : null;
+		return module.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) instanceof IItemHandlerModifiable handler ? handler : null;
 	}
 
 	private static ItemStack slotStack(@Nullable IItemHandlerModifiable inventory, int slot) {
@@ -179,7 +178,7 @@ public abstract class DroneModule {
 	}
 
 	protected static boolean hasFlag(ItemStack controller, String key) {
-		return controller.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(key);
+		return StackData.read(controller).getBoolean(key);
 	}
 
 	/**

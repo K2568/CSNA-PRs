@@ -2,8 +2,8 @@ package net.furtitwo.createstuffadditions.client.renderer.item;
 
 import org.joml.Matrix4f;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -33,7 +33,7 @@ public class SteamBarItemRenderer extends CustomRenderedItemModelRenderer {
 		LocalPlayer player = mc.player;
 		float fuel = 0f;
 		float water = 0f;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (handler != null) {
 			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
 			water = Math.round(handler.getFluidInTank(1).getAmount() * 0.1f);
@@ -79,9 +79,9 @@ public class SteamBarItemRenderer extends CustomRenderedItemModelRenderer {
 	}
 
 	private static void addQuad(VertexConsumer vc, Matrix4f matrix, float x1, float y1, float x2, float y2, float z, int r, int g, int b, int a) {
-		vc.addVertex(matrix, x1, y1, z).setColor(r, g, b, a);
-		vc.addVertex(matrix, x2, y1, z).setColor(r, g, b, a);
-		vc.addVertex(matrix, x2, y2, z).setColor(r, g, b, a);
-		vc.addVertex(matrix, x1, y2, z).setColor(r, g, b, a);
+		vc.vertex(matrix, x1, y1, z).color(r, g, b, a).endVertex();
+		vc.vertex(matrix, x2, y1, z).color(r, g, b, a).endVertex();
+		vc.vertex(matrix, x2, y2, z).color(r, g, b, a).endVertex();
+		vc.vertex(matrix, x1, y2, z).color(r, g, b, a).endVertex();
 	}
 }

@@ -15,6 +15,6 @@ public class MagnetModuleRenderer extends MobRenderer<MagnetModuleEntity, Modelm
 
 	@Override
 	public ResourceLocation getTextureLocation(MagnetModuleEntity entity) {
-		return ResourceLocation.parse("create_sa:textures/entities/magnet_module.png");
+		return new ResourceLocation("create_sa:textures/entities/magnet_module.png");
 	}
 }

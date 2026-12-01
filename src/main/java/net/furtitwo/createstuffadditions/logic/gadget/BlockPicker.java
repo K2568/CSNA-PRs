@@ -1,10 +1,10 @@
 package net.furtitwo.createstuffadditions.logic.gadget;
 
-import net.furtitwo.createstuffadditions.compat.sable.SubLevels;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import net.minecraftforge.fluids.FluidStack;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -17,7 +17,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -46,7 +45,6 @@ import java.util.Optional;
 public final class BlockPicker {
 	private static final String ACTIVE = "tagAction";
 	private static final String COOLDOWN = "tagCooldown";
-	private static final ResourceKey<Enchantment> GRAVITY_GUN = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:gravity_gun"));
 	/** Reach of the beam, in blocks. */
 	private static final double REACH = 3;
 	/** Water (mB) drained every 6 ticks of holding a target. */
@@ -71,7 +69,7 @@ public final class BlockPicker {
 			if (hardness >= 0 && hardness < 50 && state.getBlock() != Blocks.SPAWNER && !level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above()) && !level.isClientSide()) {
 				if (level instanceof ServerLevel serverLevel) {
 					// The clicked block may be on a Sable structure (pos is then in its plot): lift it where it is in the world
-					BlockPos spawnPos = BlockPos.containing(SubLevels.toWorld(level, Vec3.atBottomCenterOf(pos)));
+					BlockPos spawnPos = pos;
 					Entity lifted = CreateSaModEntities.LIFTED_BLOCK.get().spawn(serverLevel, spawnPos, MobSpawnType.MOB_SUMMONED);
 					if (lifted != null) {
 						lifted.setDeltaMovement(0, 0, 0);
@@ -161,9 +159,9 @@ public final class BlockPicker {
 		double cooldown = tag(stack).getDouble(COOLDOWN);
 		if (cooldown >= 5) {
 			CustomFluidHandlerItemStack.drainTank(stack, new FluidStack(Fluids.WATER, DRAIN_MB), false);
-			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putDouble(COOLDOWN, 0));
+			StackData.update(stack, tag -> tag.putDouble(COOLDOWN, 0));
 		} else {
-			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putDouble(COOLDOWN, cooldown + 1));
+			StackData.update(stack, tag -> tag.putDouble(COOLDOWN, cooldown + 1));
 		}
 	}
 
@@ -171,7 +169,7 @@ public final class BlockPicker {
 	private static Vec3 blockTarget(Entity entity) {
 		Vec3 eye = entity.getEyePosition(1f);
 		BlockPos hit = entity.level().clip(new ClipContext(eye, eye.add(entity.getViewVector(1f).scale(REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getBlockPos();
-		return SubLevels.toWorld(entity.level(), new Vec3(hit.getX() + 0.5, hit.getY() + 0.3, hit.getZ() + 0.5));
+		return new Vec3(hit.getX() + 0.5, hit.getY() + 0.3, hit.getZ() + 0.5);
 	}
 
 	/** Every entity within 4 blocks of the holder's chest, closest first. */
@@ -192,11 +190,11 @@ public final class BlockPicker {
 	}
 
 	private static boolean hasGravityGun(Level level, ItemStack stack) {
-		return stack.getEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(GRAVITY_GUN)) != 0;
+		return CreateSaModEnchantments.level(stack, CreateSaModEnchantments.GRAVITY_GUN) != 0;
 	}
 
 	private static CompoundTag tag(ItemStack stack) {
-		return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		return StackData.read(stack);
 	}
 
 	private static boolean isActive(ItemStack stack) {
@@ -204,6 +202,6 @@ public final class BlockPicker {
 	}
 
 	private static void setActive(ItemStack stack, boolean active) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(ACTIVE, active));
+		StackData.update(stack, tag -> tag.putBoolean(ACTIVE, active));
 	}
 }

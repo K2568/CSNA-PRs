@@ -1,0 +1,13 @@
+{
+  "type": "create:haunting",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_boots"
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:chainmail_boots"
+    }
+  ]
+}

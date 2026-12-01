@@ -21,7 +21,7 @@ import java.util.List;
 
 /** Exoskeleton chestplate: while fuelled, keeps a set of effects active and spends fuel every {@code interval} ticks. */
 public abstract class ExoskeletonItem extends FuelableChestplateItem {
-	public record Effect(Holder<MobEffect> effect, int duration, int amplifier) {
+	public record Effect(MobEffect effect, int duration, int amplifier) {
 	}
 
 	private final List<Effect> effects;
@@ -30,7 +30,7 @@ public abstract class ExoskeletonItem extends FuelableChestplateItem {
 	private final float soundVolume;
 	private final float soundPitch;
 
-	protected ExoskeletonItem(Holder<ArmorMaterial> material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral, List<Effect> effects, int interval,
+	protected ExoskeletonItem(ArmorMaterial material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral, List<Effect> effects, int interval,
 			ResourceLocation sound, float soundVolume, float soundPitch) {
 		super(material, properties, fuelType, descKey, piglinNeutral);
 		this.effects = effects;

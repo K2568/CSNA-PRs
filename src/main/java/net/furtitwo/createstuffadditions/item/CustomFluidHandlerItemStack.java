@@ -1,17 +1,16 @@
 package net.furtitwo.createstuffadditions.item;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.component.DataComponents;
 
 public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 	private final ItemStack container;
@@ -38,7 +37,7 @@ public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 	public static int fillTank(ItemStack stack, FluidStack fluid, boolean simulate) {
 		if (stack == null || fluid == null || fluid.isEmpty())
 			return 0;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (handler == null)
 			return 0;
 		return handler.fill(fluid, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
@@ -47,7 +46,7 @@ public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 	public static FluidStack drainTank(ItemStack stack, FluidStack fluid, boolean simulate) {
 		if (stack == null || fluid == null || fluid.isEmpty())
 			return FluidStack.EMPTY;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (handler == null)
 			return FluidStack.EMPTY;
 		return handler.drain(fluid, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
@@ -62,12 +61,12 @@ public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 	}
 
 	private FluidStack getStoredFluid(int tank) {
-		CompoundTag tag = container.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = StackData.read(container);
 		String fluidKey = fluidKey(tank);
 		String amountKey = amountKey(tank);
 		if (!tag.contains(fluidKey))
 			return FluidStack.EMPTY;
-		ResourceLocation id = ResourceLocation.parse(tag.getString(fluidKey));
+		ResourceLocation id = new ResourceLocation(tag.getString(fluidKey));
 		Fluid fluid = BuiltInRegistries.FLUID.get(id);
 		if (fluid == null)
 			return FluidStack.EMPTY;
@@ -75,7 +74,7 @@ public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 	}
 
 	private void setStoredFluid(int tank, FluidStack stack) {
-		CompoundTag tag = container.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = StackData.read(container);
 		String fluidKey = fluidKey(tank);
 		String amountKey = amountKey(tank);
 		if (stack.isEmpty()) {
@@ -85,7 +84,7 @@ public class CustomFluidHandlerItemStack implements IFluidHandlerItem {
 			tag.putString(fluidKey, BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
 			tag.putInt(amountKey, stack.getAmount());
 		}
-		container.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		container.setTag(tag);
 	}
 
 	@Override

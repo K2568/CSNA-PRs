@@ -1,11 +1,11 @@
 package net.furtitwo.createstuffadditions.logic.drone;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -16,7 +16,6 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -195,7 +194,7 @@ public final class BrassDroneBehaviour {
 		if (controller.getItem() != CreateSaModItems.DRONE_CONTROLLER.get())
 			controller = owner.getOffhandItem();
 		if (controller.getItem() == CreateSaModItems.DRONE_CONTROLLER.get()) {
-			double reach = controller.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getDouble(REACH);
+			double reach = StackData.read(controller).getDouble(REACH);
 			if (reach == 0) {
 				follow(drone, owner);
 			} else {
@@ -203,7 +202,7 @@ public final class BrassDroneBehaviour {
 			}
 			return;
 		}
-		if (owner.getCapability(Capabilities.ItemHandler.ENTITY, null) instanceof IItemHandlerModifiable inventory) {
+		if (owner.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) instanceof IItemHandlerModifiable inventory) {
 			for (int slot = 0; slot < inventory.getSlots(); slot++) {
 				if (inventory.getStackInSlot(slot).getItem() == CreateSaModItems.DRONE_CONTROLLER.get()) {
 					follow(drone, owner);

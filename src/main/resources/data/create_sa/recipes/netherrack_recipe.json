@@ -1,0 +1,21 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:cobblestone"
+    },
+    {
+      "fluid": "create:potion",
+      "amount": 25,
+      "nbt": {
+        "Potion": "minecraft:healing",
+        "Bottle": "REGULAR"
+      }
+    }
+  ],
+  "results": [
+    {
+      "item": "minecraft:netherrack"
+    }
+  ]
+}

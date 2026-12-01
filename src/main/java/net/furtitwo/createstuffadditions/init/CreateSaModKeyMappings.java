@@ -6,12 +6,13 @@ package net.furtitwo.createstuffadditions.init;
 
 import org.lwjgl.glfw.GLFW;
 
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.furtitwo.createstuffadditions.CreateSaMod;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
@@ -20,7 +21,7 @@ import net.furtitwo.createstuffadditions.network.IncreaseReachMessage;
 import net.furtitwo.createstuffadditions.network.FlyingMessage;
 import net.furtitwo.createstuffadditions.network.DecreaseReachMessage;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, value = {Dist.CLIENT})
+@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = {Dist.CLIENT})
 public class CreateSaModKeyMappings {
 	public static final KeyMapping FLYING = new KeyMapping("key.create_sa.flying", GLFW.GLFW_KEY_SPACE, "key.categories.movement") {
 		private boolean isDownOld = false;
@@ -29,12 +30,12 @@ public class CreateSaModKeyMappings {
 		public void setDown(boolean isDown) {
 			super.setDown(isDown);
 			if (isDownOld != isDown && isDown) {
-				PacketDistributor.sendToServer(new FlyingMessage(0, 0));
+				CreateSaMod.PACKET_HANDLER.sendToServer(new FlyingMessage(0, 0));
 				FlyingMessage.pressAction(Minecraft.getInstance().player, 0, 0);
 				FLYING_LASTPRESS = System.currentTimeMillis();
 			} else if (isDownOld != isDown && !isDown) {
 				int dt = (int) (System.currentTimeMillis() - FLYING_LASTPRESS);
-				PacketDistributor.sendToServer(new FlyingMessage(1, dt));
+				CreateSaMod.PACKET_HANDLER.sendToServer(new FlyingMessage(1, dt));
 				FlyingMessage.pressAction(Minecraft.getInstance().player, 1, dt);
 			}
 			isDownOld = isDown;
@@ -47,7 +48,7 @@ public class CreateSaModKeyMappings {
 		public void setDown(boolean isDown) {
 			super.setDown(isDown);
 			if (isDownOld != isDown && isDown) {
-				PacketDistributor.sendToServer(new IncreaseReachMessage(0, 0));
+				CreateSaMod.PACKET_HANDLER.sendToServer(new IncreaseReachMessage(0, 0));
 				IncreaseReachMessage.pressAction(Minecraft.getInstance().player, 0, 0);
 			}
 			isDownOld = isDown;
@@ -60,7 +61,7 @@ public class CreateSaModKeyMappings {
 		public void setDown(boolean isDown) {
 			super.setDown(isDown);
 			if (isDownOld != isDown && isDown) {
-				PacketDistributor.sendToServer(new DecreaseReachMessage(0, 0));
+				CreateSaMod.PACKET_HANDLER.sendToServer(new DecreaseReachMessage(0, 0));
 				DecreaseReachMessage.pressAction(Minecraft.getInstance().player, 0, 0);
 			}
 			isDownOld = isDown;
@@ -75,10 +76,12 @@ public class CreateSaModKeyMappings {
 		event.register(DECREASE_REACH);
 	}
 
-	@EventBusSubscriber({Dist.CLIENT})
+	@Mod.EventBusSubscriber({Dist.CLIENT})
 	public static class KeyEventListener {
 		@SubscribeEvent
-		public static void onClientTick(ClientTickEvent.Post event) {
+		public static void onClientTick(TickEvent.ClientTickEvent event) {
+			if (event.phase != TickEvent.Phase.END)
+				return;
 			if (Minecraft.getInstance().screen == null) {
 				FLYING.consumeClick();
 				INCREASE_REACH.consumeClick();

@@ -2,9 +2,9 @@ package net.furtitwo.createstuffadditions.client.renderer.entity;
 
 import org.jetbrains.annotations.NotNull;
 
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
@@ -107,6 +107,6 @@ public class LiftedBlockRenderer extends HumanoidMobRenderer<LiftedBlockEntity, 
 
 	@Override
 	public ResourceLocation getTextureLocation(LiftedBlockEntity entity) {
-		return ResourceLocation.parse("create_sa:textures/entities/invisible_layer_2.png");
+		return new ResourceLocation("create_sa:textures/entities/invisible_layer_2.png");
 	}
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "0",
+    "1",
+    "1"
+  ],
+  "key": {
+    "0": {
+      "tag": "forge:ingots/zinc"
+    },
+    "1": {
+      "tag": "forge:rods/wooden"
+    }
+  },
+  "result": {
+    "item": "create_sa:zinc_shovel",
+    "count": 1
+  }
+}

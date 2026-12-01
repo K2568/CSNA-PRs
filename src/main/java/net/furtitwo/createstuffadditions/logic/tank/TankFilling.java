@@ -1,7 +1,7 @@
 package net.furtitwo.createstuffadditions.logic.tank;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -43,8 +43,8 @@ import org.jetbrains.annotations.Nullable;
  * Steam items carry both tags and keep lava in tank 0 and water in tank 1.
  */
 public final class TankFilling {
-	public static final TagKey<Item> FILLABLE = ItemTags.create(ResourceLocation.parse("create_sa:fillable"));
-	public static final TagKey<Item> FUELABLE = ItemTags.create(ResourceLocation.parse("create_sa:fuelable"));
+	public static final TagKey<Item> FILLABLE = ItemTags.create(new ResourceLocation("create_sa:fillable"));
+	public static final TagKey<Item> FUELABLE = ItemTags.create(new ResourceLocation("create_sa:fuelable"));
 
 	/** mB moved per slot and per pass by a tank sitting in an inventory. */
 	private static final int TICK_TRANSFER_MB = 10;

@@ -18,7 +18,7 @@ public class BrassDroneGUIScreen extends AbstractContainerScreen<BrassDroneGUIMe
 	private static final HashMap<String, Object> guistate = BrassDroneGUIMenu.guistate;
 	private final Level world;
 	private final Player entity;
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/screens/brass_drone_gui.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/screens/brass_drone_gui.png");
 
 	public BrassDroneGUIScreen(BrassDroneGUIMenu menu, Inventory inventory, Component text) {
 		super(menu, inventory, text);
@@ -30,7 +30,7 @@ public class BrassDroneGUIScreen extends AbstractContainerScreen<BrassDroneGUIMe
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+		this.renderBackground(graphics);
 		super.render(graphics, mouseX, mouseY, partialTicks);
 		this.renderTooltip(graphics, mouseX, mouseY);
 	}

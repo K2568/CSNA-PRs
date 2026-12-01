@@ -43,7 +43,7 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 	private final String descKey;
 	private final boolean piglinNeutral;
 
-	protected FuelableChestplateItem(Holder<ArmorMaterial> material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral) {
+	protected FuelableChestplateItem(ArmorMaterial material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral) {
 		super(material, ArmorItem.Type.CHESTPLATE, properties.stacksTo(1));
 		this.fuelType = fuelType;
 		this.descKey = descKey;
@@ -71,6 +71,12 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 			FuelStorage.migrateLegacy(stack, fuelType);
 		if (entity instanceof Player player && player.getItemBySlot(EquipmentSlot.CHEST) == stack)
 			tickWorn(stack, level, player);
+	}
+
+	/** Custom armour model of the chestplate (client only; Forge calls this only on the client). */
+	@Override
+	public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+		consumer.accept(net.furtitwo.createstuffadditions.client.equipment.ChestplateArmorModel.extensions(this));
 	}
 
 	protected abstract void tickWorn(ItemStack stack, Level level, Player player);
@@ -120,13 +126,18 @@ public abstract class FuelableChestplateItem extends ArmorItem implements Fuelab
 		return refuelFromCursor(self, other, slot, action, player, access);
 	}
 
-	@Override
-	public abstract ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel);
+	/** Texture of the custom armour model, per tier (may be animated). */
+	public abstract ResourceLocation armorTexture(ItemStack stack, Entity entity);
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-		ChestplateTooltip.append(this, stack, context.level(), list);
-		super.appendHoverText(stack, context, list, flag);
+	public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+		return armorTexture(stack, entity).toString();
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+		ChestplateTooltip.append(this, stack, tooltipLevel, list);
+		super.appendHoverText(stack, tooltipLevel, list, flag);
 	}
 
 	/** Has "hold CTRL" section ({@link #appendControlLines}). */

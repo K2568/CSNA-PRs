@@ -1,8 +1,8 @@
 
 package net.furtitwo.createstuffadditions.entity;
 
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.EntityHitResult;
@@ -29,18 +29,17 @@ import javax.annotation.Nullable;
 @OnlyIn(value = Dist.CLIENT, _interface = ItemSupplier.class)
 public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier {
 	public static final ItemStack PROJECTILE_ITEM = new ItemStack(Blocks.AIR);
-	private int knockback = 0;
 
 	public FlamethrowerPr2Entity(EntityType<? extends FlamethrowerPr2Entity> type, Level world) {
 		super(type, world);
 	}
 
-	public FlamethrowerPr2Entity(EntityType<? extends FlamethrowerPr2Entity> type, double x, double y, double z, Level world, @Nullable ItemStack firedFromWeapon) {
-		super(type, x, y, z, world, PROJECTILE_ITEM, firedFromWeapon);
+	public FlamethrowerPr2Entity(EntityType<? extends FlamethrowerPr2Entity> type, double x, double y, double z, Level world) {
+		super(type, x, y, z, world);
 	}
 
-	public FlamethrowerPr2Entity(EntityType<? extends FlamethrowerPr2Entity> type, LivingEntity entity, Level world, @Nullable ItemStack firedFromWeapon) {
-		super(type, entity, world, PROJECTILE_ITEM, firedFromWeapon);
+	public FlamethrowerPr2Entity(EntityType<? extends FlamethrowerPr2Entity> type, LivingEntity entity, Level world) {
+		super(type, entity, world);
 	}
 
 	@Override
@@ -50,12 +49,12 @@ public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier
 	}
 
 	@Override
-	public boolean canChangeDimensions(Level p_352904_, Level p_352909_) {
+	public boolean canChangeDimensions() {
 		return false;
 	}
 
 	@Override
-	protected ItemStack getDefaultPickupItem() {
+	protected ItemStack getPickupItem() {
 		return new ItemStack(Blocks.AIR);
 	}
 
@@ -63,21 +62,6 @@ public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier
 	protected void doPostHurtEffects(LivingEntity entity) {
 		super.doPostHurtEffects(entity);
 		entity.setArrowCount(entity.getArrowCount() - 1);
-	}
-
-	public void setKnockback(int knockback) {
-		this.knockback = knockback;
-	}
-
-	@Override
-	protected void doKnockback(LivingEntity livingEntity, DamageSource damageSource) {
-		if (knockback > 0.0) {
-			double d1 = Math.max(0.0, 1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-			Vec3 vec3 = this.getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize().scale(knockback * 0.6 * d1);
-			if (vec3.lengthSqr() > 0.0) {
-				livingEntity.push(vec3.x, 0.1, vec3.z);
-			}
-		}
 	}
 
 	@Override
@@ -109,19 +93,19 @@ public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier
 	}
 
 	public static FlamethrowerPr2Entity shoot(Level world, LivingEntity entity, RandomSource random, float power, double damage, int knockback) {
-		FlamethrowerPr2Entity entityarrow = new FlamethrowerPr2Entity(CreateSaModEntities.FLAMETHROWER_PR_2.get(), entity, world, null);
+		FlamethrowerPr2Entity entityarrow = new FlamethrowerPr2Entity(CreateSaModEntities.FLAMETHROWER_PR_2.get(), entity, world);
 		entityarrow.shoot(entity.getViewVector(1).x, entity.getViewVector(1).y, entity.getViewVector(1).z, power * 2, 0);
 		entityarrow.setSilent(true);
 		entityarrow.setCritArrow(false);
 		entityarrow.setBaseDamage(damage);
 		entityarrow.setKnockback(knockback);
 		world.addFreshEntity(entityarrow);
-		world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.blaze.shoot")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
+		world.playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")), SoundSource.PLAYERS, 1, 1f / (random.nextFloat() * 0.5f + 1) + (power / 2));
 		return entityarrow;
 	}
 
 	public static FlamethrowerPr2Entity shoot(LivingEntity entity, LivingEntity target) {
-		FlamethrowerPr2Entity entityarrow = new FlamethrowerPr2Entity(CreateSaModEntities.FLAMETHROWER_PR_2.get(), entity, entity.level(), null);
+		FlamethrowerPr2Entity entityarrow = new FlamethrowerPr2Entity(CreateSaModEntities.FLAMETHROWER_PR_2.get(), entity, entity.level());
 		double dx = target.getX() - entity.getX();
 		double dy = target.getY() + target.getEyeHeight() - 1.1;
 		double dz = target.getZ() - entity.getZ();
@@ -131,7 +115,7 @@ public class FlamethrowerPr2Entity extends AbstractArrow implements ItemSupplier
 		entityarrow.setKnockback(0);
 		entityarrow.setCritArrow(false);
 		entity.level().addFreshEntity(entityarrow);
-		entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.blaze.shoot")), SoundSource.PLAYERS, 1, 1f / (RandomSource.create().nextFloat() * 0.5f + 1));
+		entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.blaze.shoot")), SoundSource.PLAYERS, 1, 1f / (RandomSource.create().nextFloat() * 0.5f + 1));
 		return entityarrow;
 	}
 }

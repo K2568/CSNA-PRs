@@ -1,8 +1,9 @@
 package net.furtitwo.createstuffadditions.logic.gadget;
 
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import net.minecraftforge.fluids.FluidStack;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
@@ -33,7 +33,6 @@ import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
  */
 public final class Flamethrower {
 	private static final String ACTIVE = "tagActivated";
-	private static final ResourceKey<Enchantment> HELLFIRE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:hellfire"));
 	private static final float DAMAGE = 4;
 	private static final byte PIERCE = 2;
 	private static final float SPEED = 1.2f;
@@ -43,20 +42,20 @@ public final class Flamethrower {
 
 	/** Right-click: toggles the flamethrower and swings the hand holding it. */
 	public static void onUse(LivingEntity user, ItemStack stack) {
-		boolean active = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(ACTIVE);
+		boolean active = StackData.read(stack).getBoolean(ACTIVE);
 		setActive(stack, !active);
 		user.swing(user.getMainHandItem().getItem() == stack.getItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
 	}
 
 	/** Every tick while selected: fires when active and fuelled, switches off when empty. */
 	public static void onHeldTick(Level level, Entity holder, ItemStack stack) {
-		if (!stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(ACTIVE))
+		if (!StackData.read(stack).getBoolean(ACTIVE))
 			return;
 		if (FuelStorage.amount(stack, 0) <= 0) {
 			setActive(stack, false);
 			return;
 		}
-		boolean hellfire = stack.getEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(HELLFIRE)) != 0;
+		boolean hellfire = CreateSaModEnchantments.level(stack, CreateSaModEnchantments.HELLFIRE) != 0;
 		if (!level.isClientSide())
 			shoot(level, holder, hellfire ? soulFlame(level) : flame(level), hellfire ? 4 : 2);
 		CustomFluidHandlerItemStack.drainTank(stack, new FluidStack(Fluids.LAVA, hellfire ? 100 : 10), false);
@@ -74,35 +73,27 @@ public final class Flamethrower {
 		level.addFreshEntity(projectile);
 	}
 
-	/** Flame with a pierce level of 2 and no knockback. */
+	/** Flame with a pierce level of 2 (arrows have no knockback by default on 1.20.1). */
 	private static AbstractArrow flame(Level level) {
 		return new FlamethrowerPrEntity(CreateSaModEntities.FLAMETHROWER_PR.get(), level) {
 			@Override
 			public byte getPierceLevel() {
 				return PIERCE;
 			}
-
-			@Override
-			protected void doKnockback(LivingEntity target, DamageSource source) {
-			}
 		};
 	}
 
-	/** Soul flame with a pierce level of 2 and no knockback. */
+	/** Soul flame with a pierce level of 2. */
 	private static AbstractArrow soulFlame(Level level) {
 		return new FlamethrowerPr2Entity(CreateSaModEntities.FLAMETHROWER_PR_2.get(), level) {
 			@Override
 			public byte getPierceLevel() {
 				return PIERCE;
 			}
-
-			@Override
-			protected void doKnockback(LivingEntity target, DamageSource source) {
-			}
 		};
 	}
 
 	private static void setActive(ItemStack stack, boolean active) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(ACTIVE, active));
+		StackData.update(stack, tag -> tag.putBoolean(ACTIVE, active));
 	}
 }

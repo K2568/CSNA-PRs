@@ -17,10 +17,10 @@ public class BrassDroneRenderer extends MobRenderer<BrassDroneEntity, Modelbrass
 	public ResourceLocation getTextureLocation(BrassDroneEntity entity) {
 		if (!entity.getPersistentData().getBoolean("tagStatic")) {
             if (entity.getPersistentData().getDouble("tagRotate") == 1)
-                return ResourceLocation.parse("create_sa:textures/entities/brass_drone/active_drone_2.png");
-            return ResourceLocation.parse("create_sa:textures/entities/brass_drone/active_drone_1.png");
+                return new ResourceLocation("create_sa:textures/entities/brass_drone/active_drone_2.png");
+            return new ResourceLocation("create_sa:textures/entities/brass_drone/active_drone_1.png");
         }
 
-		return ResourceLocation.parse("create_sa:textures/entities/brass_drone/static_drone.png");
+		return new ResourceLocation("create_sa:textures/entities/brass_drone/static_drone.png");
 	}
 }

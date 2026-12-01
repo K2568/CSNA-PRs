@@ -19,7 +19,7 @@ public final class AnimatedArmorTextures {
 	public static ResourceLocation[] frames(String prefix, int count) {
 		ResourceLocation[] frames = new ResourceLocation[count];
 		for (int i = 0; i < count; i++)
-			frames[i] = ResourceLocation.parse(prefix + (i + 1) + ".png");
+			frames[i] = new ResourceLocation(prefix + (i + 1) + ".png");
 		return frames;
 	}
 

@@ -1,14 +1,13 @@
 package net.furtitwo.createstuffadditions.events;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RenderArmEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RenderArmEvent;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -28,20 +27,22 @@ import net.furtitwo.createstuffadditions.client.equipment.FuelableChestplateLaye
 import net.furtitwo.createstuffadditions.client.equipment.SteamBarDecorator;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 
-import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import org.jetbrains.annotations.Nullable;
 
-@EventBusSubscriber(Dist.CLIENT)
+@Mod.EventBusSubscriber(Dist.CLIENT)
 public class ClientEvents {
 	/** Chestplate worn by the local player when it replaces the first-person arm, refreshed every client tick. */
 	@Nullable
 	private static Item firstPersonItem;
 
 	@SubscribeEvent
-	public static void onTickPost(ClientTickEvent.Post event) {
+	public static void onTickPost(TickEvent.ClientTickEvent event) {
+		if (event.phase != TickEvent.Phase.END)
+			return;
 		Minecraft mc = Minecraft.getInstance();
 		firstPersonItem = null;
 		if (mc.level == null || mc.player == null)
@@ -65,12 +66,12 @@ public class ClientEvents {
 		event.setCanceled(true);
 	}
 
-	@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+	@Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 	public static class ModBusEvents {
 		@SubscribeEvent
 		public static void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
 			ArmorModelCache.clear();
-			FuelableChestplateLayer.registerOnAll(Minecraft.getInstance().getEntityRenderDispatcher());
+			FuelableChestplateLayer.registerOnAll(event);
 		}
 
 		@SubscribeEvent
@@ -78,16 +79,6 @@ public class ClientEvents {
 			for (Item item : BuiltInRegistries.ITEM)
 				if (item instanceof FuelableItem fuelable && fuelable.getFuelType().tankCount() > 1)
 					event.register(item, SteamBarDecorator.INSTANCE);
-		}
-
-		@SubscribeEvent
-		public static void registerItemExtensions(RegisterClientExtensionsEvent event) {
-			ChestplateVisuals.all().forEach((item, visual) -> event.registerItem(new IClientItemExtensions() {
-				@Override
-				public HumanoidModel<?> getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
-					return ArmorModelCache.armor(item, visual);
-				}
-			}, item));
 		}
 	}
 }

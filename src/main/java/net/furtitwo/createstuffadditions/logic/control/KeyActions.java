@@ -1,6 +1,6 @@
 package net.furtitwo.createstuffadditions.logic.control;
 
-import net.minecraft.core.component.DataComponents;
+import net.furtitwo.createstuffadditions.util.StackData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -8,7 +8,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 
 import net.furtitwo.createstuffadditions.compat.curios.Curios;
 import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
@@ -16,7 +15,7 @@ import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 
 /** Effects of the mod key bindings, run by the key messages on the server and, through their pressAction, on the client. */
 public final class KeyActions {
-	private static final TagKey<Item> JETPACKS = ItemTags.create(ResourceLocation.parse("create_sa:jetpack"));
+	private static final TagKey<Item> JETPACKS = ItemTags.create(new ResourceLocation("create_sa:jetpack"));
 	/** Drone controller reach, a double in the stack's custom data. */
 	private static final String REACH_KEY = "tagReach";
 	private static final double MAX_REACH = 28;
@@ -39,10 +38,10 @@ public final class KeyActions {
 			if (controller.getItem() != CreateSaModItems.DRONE_CONTROLLER.get())
 				return;
 		}
-		double reach = controller.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getDouble(REACH_KEY);
+		double reach = StackData.read(controller).getDouble(REACH_KEY);
 		if (increase ? reach >= MAX_REACH : reach <= MIN_REACH)
 			return;
 		double newReach = reach + (increase ? 1 : -1);
-		CustomData.update(DataComponents.CUSTOM_DATA, controller, tag -> tag.putDouble(REACH_KEY, newReach));
+		StackData.update(controller, tag -> tag.putDouble(REACH_KEY, newReach));
 	}
 }

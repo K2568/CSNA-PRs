@@ -10,10 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 import net.furtitwo.createstuffadditions.item.CuriosJetpackItem;
@@ -26,15 +26,15 @@ import java.util.function.Predicate;
 
 /** Curios API calls. Only loaded when Curios is present (see {@link Curios}). */
 final class CuriosCompat {
-	private static final TagKey<Item> JETPACKS = ItemTags.create(ResourceLocation.parse("create_sa:jetpack"));
+	private static final TagKey<Item> JETPACKS = ItemTags.create(new ResourceLocation("create_sa:jetpack"));
 
 	private CuriosCompat() {
 	}
 
 	static void init(IEventBus modBus) {
-		modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(CuriosCompat::registerCurios));
+		modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CuriosCompat::registerCurios));
 		if (FMLEnvironment.dist.isClient())
-			modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(CuriosClientCompat::registerRenderers));
+			modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(CuriosClientCompat::registerRenderers));
 	}
 
 	private static void registerCurios() {
@@ -63,6 +63,6 @@ final class CuriosCompat {
 	}
 
 	static ItemStack findFirst(LivingEntity entity, Predicate<ItemStack> filter) {
-		return CuriosApi.getCuriosInventory(entity).flatMap(inventory -> inventory.findFirstCurio(filter)).map(result -> result.stack()).orElse(ItemStack.EMPTY);
+		return CuriosApi.getCuriosInventory(entity).resolve().flatMap(inventory -> inventory.findFirstCurio(filter)).map(result -> result.stack()).orElse(ItemStack.EMPTY);
 	}
 }

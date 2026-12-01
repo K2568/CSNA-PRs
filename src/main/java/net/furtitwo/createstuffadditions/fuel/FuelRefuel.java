@@ -1,15 +1,14 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraftforge.items.ItemHandlerHelper;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 
 /** Converts items (buckets, potions, sponges, burnables) into stored fluid. */
@@ -29,7 +28,7 @@ public final class FuelRefuel {
 			return 1000;
 		if (stack.is(Items.WET_SPONGE))
 			return 500;
-		if (stack.is(Items.POTION) && stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER))
+		if (stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER)
 			return 250;
 		return 0;
 	}

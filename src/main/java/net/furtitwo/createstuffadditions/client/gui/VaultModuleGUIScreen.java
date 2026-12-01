@@ -14,7 +14,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 
 public class VaultModuleGUIScreen extends AbstractContainerScreen<VaultModuleGUIMenu> {
 	private static final HashMap<String, Object> guistate = VaultModuleGUIMenu.guistate;
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/screens/vault_module_gui.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/screens/vault_module_gui.png");
 
 	public VaultModuleGUIScreen(VaultModuleGUIMenu menu, Inventory inventory, Component text) {
 		super(menu, inventory, text);
@@ -24,7 +24,7 @@ public class VaultModuleGUIScreen extends AbstractContainerScreen<VaultModuleGUI
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+		this.renderBackground(graphics);
 		super.render(graphics, mouseX, mouseY, partialTicks);
 		this.renderTooltip(graphics, mouseX, mouseY);
 	}

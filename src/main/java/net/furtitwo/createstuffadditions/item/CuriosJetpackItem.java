@@ -10,7 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 
 import net.furtitwo.createstuffadditions.fuel.FuelType;
@@ -29,7 +32,7 @@ import java.util.List;
  */
 public class CuriosJetpackItem extends JetpackItem {
 	public static final String TEXTURE_PREFIX = "create_sa:textures/entities/curios_jetpack/curios_jetpack_";
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse(TEXTURE_PREFIX + "1.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation(TEXTURE_PREFIX + "1.png");
 
 	public CuriosJetpackItem() {
 		super(CSAArmorMaterials.BRASS_JETPACK, new Item.Properties(), FuelType.STEAM, "curios_jetpack", false, BrassJetpackItem.STATS);
@@ -52,12 +55,12 @@ public class CuriosJetpackItem extends JetpackItem {
 	}
 
 	@Override
-	public ItemAttributeModifiers getDefaultAttributeModifiers() {
-		return ItemAttributeModifiers.EMPTY;
+	public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+		return ImmutableMultimap.of();
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return TEXTURE;
 	}
 

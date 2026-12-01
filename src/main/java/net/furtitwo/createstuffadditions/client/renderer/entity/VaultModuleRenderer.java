@@ -15,6 +15,6 @@ public class VaultModuleRenderer extends MobRenderer<VaultModuleEntity, Modelvau
 
 	@Override
 	public ResourceLocation getTextureLocation(VaultModuleEntity entity) {
-		return ResourceLocation.parse("create_sa:textures/entities/vault_module.png");
+		return new ResourceLocation("create_sa:textures/entities/vault_module.png");
 	}
 }

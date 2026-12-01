@@ -1,10 +1,11 @@
 package net.furtitwo.createstuffadditions.client;
 
-import net.furtitwo.createstuffadditions.compat.sable.SubLevels;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,7 +13,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,9 +35,8 @@ import com.mojang.math.Axis;
  * Draws the Grapplin Whisk chain: for every entity holding a hooked, fuelled whisk, a line of chain items (two per block)
  * from just in front of its eyes to the hook position stored on the stack. Enchanted whisks show glinting chains.
  */
-@EventBusSubscriber(value = Dist.CLIENT)
+@Mod.EventBusSubscriber(value = Dist.CLIENT)
 public final class GrapplinChainRenderer {
-	private static final ResourceKey<Enchantment> IMPACT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:impact"));
 
 	private GrapplinChainRenderer() {
 	}
@@ -51,7 +49,7 @@ public final class GrapplinChainRenderer {
 		RenderSystem.enableDepthTest();
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level != null)
-			renderChains(event, level, event.getPartialTick().getGameTimeDeltaPartialTick(false));
+			renderChains(event, level, event.getPartialTick());
 		RenderSystem.defaultBlendFunc();
 		RenderSystem.disableBlend();
 		RenderSystem.enableCull();
@@ -73,7 +71,7 @@ public final class GrapplinChainRenderer {
 	}
 
 	private static boolean isHookedWhisk(ItemStack stack) {
-		return stack.getItem() == CreateSaModItems.GRAPPLIN_WHISK.get() && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("tagHooked") && FuelStorage.amount(stack, 0) > 0;
+		return stack.getItem() == CreateSaModItems.GRAPPLIN_WHISK.get() && StackData.read(stack).getBoolean("tagHooked") && FuelStorage.amount(stack, 0) > 0;
 	}
 
 	private static void renderChain(RenderLevelStageEvent event, ClientLevel level, LivingEntity holder, ItemStack whisk, float partialTick) {
@@ -83,8 +81,8 @@ public final class GrapplinChainRenderer {
 		double startY = holder.getBbHeight() * 0.75 + position.y() + view.y() * 1.25;
 		double startZ = position.z() + view.z() * 1.25;
 
-		CompoundTag tag = whisk.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-		Vec3 hook = SubLevels.toWorld(holder.level(), new Vec3(tag.getDouble("xPostion") + 0.5, tag.getDouble("yPostion") + 0.5, tag.getDouble("zPostion") + 0.5));
+		CompoundTag tag = StackData.read(whisk);
+		Vec3 hook = new Vec3(tag.getDouble("xPostion") + 0.5, tag.getDouble("yPostion") + 0.5, tag.getDouble("zPostion") + 0.5);
 		double hookX = hook.x;
 		double hookY = hook.y;
 		double hookZ = hook.z;
@@ -99,7 +97,7 @@ public final class GrapplinChainRenderer {
 
 		ItemStack chain = new ItemStack(CreateSaModItems.CHAINS.get());
 		if (whisk.isEnchanted())
-			chain.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(IMPACT), 1);
+			chain.enchant(CreateSaModEnchantments.IMPACT.get(), 1);
 
 		int links = (int) (Math.ceil(distance) * 2);
 		double offset = 0;

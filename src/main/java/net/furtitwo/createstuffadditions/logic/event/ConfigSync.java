@@ -1,8 +1,8 @@
 package net.furtitwo.createstuffadditions.logic.event;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import net.minecraft.world.level.LevelAccessor;
 
@@ -10,7 +10,7 @@ import net.furtitwo.createstuffadditions.configuration.CreateSaConfigConfigurati
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables.MapVariables;
 
 /** Copies the server config into the synced map variables whenever a player logs in, then sends them to every player. */
-@EventBusSubscriber
+@Mod.EventBusSubscriber
 public final class ConfigSync {
 	private ConfigSync() {
 	}

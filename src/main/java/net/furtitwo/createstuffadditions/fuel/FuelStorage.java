@@ -1,14 +1,13 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.LevelAccessor;
 
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
@@ -30,7 +29,7 @@ public final class FuelStorage {
 
 	@Nullable
 	public static IFluidHandlerItem handler(ItemStack stack) {
-		return stack.isEmpty() ? null : stack.getCapability(Capabilities.FluidHandler.ITEM);
+		return stack.isEmpty() ? null : stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 	}
 
 	public static int amount(ItemStack stack, int tank) {
@@ -96,13 +95,13 @@ public final class FuelStorage {
 	// ---- transient flags stored on the stack (written only when they change) ----
 
 	public static boolean isFlying(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data != null && data.contains(FLYING) && data.copyTag().getBoolean(FLYING);
+		CompoundTag data = stack.getTag();
+		return data != null && data.getBoolean(FLYING);
 	}
 
 	public static void setFlying(ItemStack stack, boolean flying) {
 		if (isFlying(stack) != flying)
-			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(FLYING, flying));
+			StackData.update(stack, tag -> tag.putBoolean(FLYING, flying));
 	}
 
 	/**
@@ -110,13 +109,12 @@ public final class FuelStorage {
 	 * Moves those values into the real tanks once, then removes the keys.
 	 */
 	public static void migrateLegacy(ItemStack stack, FuelType type) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		if (data == null || !(data.contains(LEGACY_FUEL) || data.contains(LEGACY_WATER)))
+		CompoundTag tag = stack.getTag();
+		if (tag == null || !(tag.contains(LEGACY_FUEL) || tag.contains(LEGACY_WATER)))
 			return;
-		CompoundTag tag = data.copyTag();
 		double fuel = tag.getDouble(LEGACY_FUEL);
 		double water = tag.getDouble(LEGACY_WATER);
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> {
+		StackData.update(stack, t -> {
 			t.remove(LEGACY_FUEL);
 			t.remove(LEGACY_WATER);
 		});

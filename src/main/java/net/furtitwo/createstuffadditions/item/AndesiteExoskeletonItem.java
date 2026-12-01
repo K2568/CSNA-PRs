@@ -23,7 +23,7 @@ public class AndesiteExoskeletonItem extends ExoskeletonItem {
 
 	public AndesiteExoskeletonItem() {
 		super(CSAArmorMaterials.ANDESITE_EXOSKELETON, new Item.Properties(), FuelType.HEAT, "andesite_exoskeleton", false,
-				List.of(new Effect(MobEffects.WEAKNESS, 18, 0), new Effect(MobEffects.DIG_SPEED, 19, 1)), 40, ResourceLocation.parse("entity.generic.extinguish_fire"), 0.02f, -4f);
+				List.of(new Effect(MobEffects.WEAKNESS, 18, 0), new Effect(MobEffects.DIG_SPEED, 19, 1)), 40, new ResourceLocation("entity.generic.extinguish_fire"), 0.02f, -4f);
 	}
 
 	@Override
@@ -32,7 +32,7 @@ public class AndesiteExoskeletonItem extends ExoskeletonItem {
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return AnimatedArmorTextures.pick(FRAMES, entity, hasFuel(stack));
 	}
 }

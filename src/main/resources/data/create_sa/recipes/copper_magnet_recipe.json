@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "000",
+    "010",
+    "000"
+  ],
+  "key": {
+    "0": {
+      "tag": "forge:ingots/copper"
+    },
+    "1": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "create_sa:copper_magnet",
+    "count": 1
+  }
+}

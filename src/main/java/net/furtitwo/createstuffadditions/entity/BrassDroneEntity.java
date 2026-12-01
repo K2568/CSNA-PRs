@@ -1,7 +1,7 @@
 
 package net.furtitwo.createstuffadditions.entity;
 
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -54,23 +54,18 @@ public class BrassDroneEntity extends TamableAnimal {
 	}
 
 	@Override
-	public Vec3 getPassengerRidingPosition(Entity entity) {
-		return super.getPassengerRidingPosition(entity).add(0, -0.12F, 0);
-	}
-
-	@Override
-	protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float f) {
-		return super.getPassengerAttachmentPoint(entity, dimensions, f).add(0, -0.37f, 0);
+	public double getPassengersRidingOffset() {
+		return super.getPassengersRidingOffset() + -0.37;
 	}
 
 	@Override
 	public SoundEvent getHurtSound(DamageSource ds) {
-		return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.metal.break"));
+		return BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.metal.break"));
 	}
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.metal.break"));
+		return BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.metal.break"));
 	}
 
 	@Override
@@ -86,8 +81,8 @@ public class BrassDroneEntity extends TamableAnimal {
 	}
 
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-		SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata, @Nullable CompoundTag tag) {
+		SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata, tag);
 		BrassDroneBehaviour.onSpawn(this);
 		return retval;
 	}
@@ -130,7 +125,7 @@ public class BrassDroneEntity extends TamableAnimal {
 	protected void pushEntities() {
 	}
 
-	public static void init(RegisterSpawnPlacementsEvent event) {
+	public static void init() {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -140,7 +135,6 @@ public class BrassDroneEntity extends TamableAnimal {
 		builder = builder.add(Attributes.ARMOR, 10);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 3);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 16);
-		builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
 		return builder;
 	}
 }

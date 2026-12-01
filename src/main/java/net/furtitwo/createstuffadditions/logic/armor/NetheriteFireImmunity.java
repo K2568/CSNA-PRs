@@ -2,16 +2,15 @@ package net.furtitwo.createstuffadditions.logic.armor;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.component.DataComponents;
 
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 
@@ -23,7 +22,7 @@ import com.simibubi.create.AllTags.AllItemTags;
  * Full netherite set (netherite diving helmet, netherite backtank with air or netherite jetpack, netherite leggings and boots)
  * makes the wearer fire immune. Each worn piece sets one bit in the persistent data; {@code NetheriteFireImuneMixin} reads the flag.
  */
-@EventBusSubscriber
+@Mod.EventBusSubscriber
 public final class NetheriteFireImmunity {
 	public static final String NETHERITE_DIVING_BITS_KEY = "CreateStuffNetheriteDivingBits";
 	public static final String FIRE_IMMUNE_KEY = "CreateStuffFireImmune";
@@ -31,7 +30,7 @@ public final class NetheriteFireImmunity {
 	@SubscribeEvent
 	public static void onLivingEquipmentChange(LivingEquipmentChangeEvent event) {
 		EquipmentSlot slot = event.getSlot();
-		if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
+		if (slot.getType() != EquipmentSlot.Type.ARMOR) {
 			return;
 		}
 		LivingEntity entity = event.getEntity();
@@ -45,7 +44,7 @@ public final class NetheriteFireImmunity {
 		} else if (slot == EquipmentSlot.CHEST) {
 			if (isNetheriteBacktank(to) && BacktankUtil.hasAirRemaining(to)) {
 				setBit(entity, slot);
-			} else if (entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemTags.create(ResourceLocation.parse("create_sa:netherite_chest_substitute")))) {
+			} else if (entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemTags.create(new ResourceLocation("create_sa:netherite_chest_substitute")))) {
 				setBit(entity, slot);
 			} else {
 				clearBit(entity, slot);
@@ -68,7 +67,7 @@ public final class NetheriteFireImmunity {
 	}
 
 	public static boolean isNetheriteArmor(ItemStack stack) {
-		return stack.getItem() instanceof ArmorItem && stack.has(DataComponents.FIRE_RESISTANT);
+		return stack.getItem() instanceof ArmorItem && stack.getItem().isFireResistant();
 	}
 
 	public static void setBit(LivingEntity entity, EquipmentSlot slot) {

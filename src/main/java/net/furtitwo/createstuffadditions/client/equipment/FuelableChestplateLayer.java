@@ -20,7 +20,9 @@ import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
 import net.createmod.catnip.animation.AnimationTickHolder;
 
-import com.simibubi.create.foundation.mixin.accessor.EntityRenderDispatcherAccessor;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.entity.EntityType;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -66,11 +68,21 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 		return -0.5f - 8f * FuelStorage.fillRatio(stack, item.getFuelType(), item.getDisplayCapacity(entity.level()));
 	}
 
-	public static void registerOnAll(EntityRenderDispatcher dispatcher) {
-		for (EntityRenderer<? extends Player> renderer : dispatcher.getSkinMap().values())
-			registerOn(renderer);
-		for (EntityRenderer<?> renderer : ((EntityRenderDispatcherAccessor) dispatcher).create$getRenderers().values())
-			registerOn(renderer);
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	/** Adds the layer to the player skins and to every humanoid entity renderer. */
+	public static void registerOnAll(EntityRenderersEvent.AddLayers event) {
+		for (String skin : event.getSkins())
+			registerOn(event.getSkin(skin));
+		for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
+			EntityRenderer<?> renderer;
+			try {
+				renderer = event.getRenderer((EntityType) type);
+			} catch (ClassCastException e) {
+				continue;
+			}
+			if (renderer != null)
+				registerOn(renderer);
+		}
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})

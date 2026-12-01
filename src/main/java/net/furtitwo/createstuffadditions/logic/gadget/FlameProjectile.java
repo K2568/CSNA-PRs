@@ -13,9 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -36,7 +35,7 @@ public enum FlameProjectile {
 	FLAME(ParticleTypes.FLAME, ParticleTypes.SMALL_FLAME, 1, 20, 4, true),
 	SOUL(ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SMOKE, 10, 40, 8, false);
 
-	private static final TagKey<Block> SOUL_FIRE_BASE = BlockTags.create(ResourceLocation.parse("minecraft:soul_fire_base_blocks"));
+	private static final TagKey<Block> SOUL_FIRE_BASE = BlockTags.create(new ResourceLocation("minecraft:soul_fire_base_blocks"));
 
 	private final SimpleParticleType coreParticle;
 	private final SimpleParticleType trailParticle;
@@ -72,10 +71,10 @@ public enum FlameProjectile {
 
 	private static void smelt(Level level, ItemEntity item) {
 		ItemStack input = item.getItem();
-		Optional<RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), level);
+		Optional<SmeltingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(input), level);
 		if (recipe.isEmpty())
 			return;
-		ItemStack result = recipe.get().value().getResultItem(level.registryAccess()).copy();
+		ItemStack result = recipe.get().getResultItem(level.registryAccess()).copy();
 		result.setCount(input.getCount());
 		if (level instanceof ServerLevel serverLevel) {
 			ItemEntity smelted = new ItemEntity(serverLevel, item.getX(), item.getY(), item.getZ(), result);
@@ -92,7 +91,7 @@ public enum FlameProjectile {
 	public void onHitEntity(Level level, Entity target, Entity projectile) {
 		if (discardOnHit && !projectile.level().isClientSide())
 			projectile.discard();
-		target.igniteForSeconds((int) Mth.nextDouble(RandomSource.create(), burnMinSeconds, burnMaxSeconds));
+		target.setSecondsOnFire((int) Mth.nextDouble(RandomSource.create(), burnMinSeconds, burnMaxSeconds));
 		target.hurt(level.damageSources().lava(), damage);
 	}
 

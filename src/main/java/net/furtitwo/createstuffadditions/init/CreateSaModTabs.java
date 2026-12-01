@@ -4,8 +4,8 @@
  */
 package net.furtitwo.createstuffadditions.init;
 
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
@@ -17,7 +17,7 @@ import net.furtitwo.createstuffadditions.compat.curios.Curios;
 
 public class CreateSaModTabs {
 	public static final DeferredRegister<CreativeModeTab> REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateSaMod.MODID);
-	public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATE_STUFF_ADDITIONS_TAB = REGISTRY.register("create_stuff_additions_tab",
+	public static final RegistryObject<CreativeModeTab> CREATE_STUFF_ADDITIONS_TAB = REGISTRY.register("create_stuff_additions_tab",
 			() -> CreativeModeTab.builder().title(Component.translatable("item_group.create_sa.create_stuff_additions_tab")).icon(() -> new ItemStack(CreateSaModItems.COPPER_MAGNET.get())).displayItems((parameters, tabData) -> {
 				tabData.accept(CreateSaModItems.STEAM_ENGINE.get());
 				tabData.accept(CreateSaModItems.HEAT_ENGINE.get());

@@ -1,8 +1,8 @@
 package net.furtitwo.createstuffadditions.logic.event;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
 
 /** Easter egg: the mod's developers and friends drop a signature item when they die. */
-@EventBusSubscriber
+@Mod.EventBusSubscriber
 public final class DevPlayerDrops {
 	private DevPlayerDrops() {
 	}

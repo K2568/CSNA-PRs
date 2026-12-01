@@ -1,10 +1,10 @@
 package net.furtitwo.createstuffadditions.logic.tank;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.items.ItemHandlerHelper;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * Tossing (Q) a water container or a burnable item while holding a fillable / fuelable item in the off hand pours it
  * into that item instead of dropping it. Empty containers are given back.
  */
-@EventBusSubscriber
+@Mod.EventBusSubscriber
 public final class TossRefuelling {
 	private static final double EFFECT_HEIGHT = 1.45;
 

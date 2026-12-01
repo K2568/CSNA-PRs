@@ -43,7 +43,7 @@ final class CuriosClientCompat {
 
 		static {
 			for (int i = 0; i < FRAMES; i++)
-				TEXTURES[i] = ResourceLocation.parse(CuriosJetpackItem.TEXTURE_PREFIX + (i + 1) + ".png");
+				TEXTURES[i] = new ResourceLocation(CuriosJetpackItem.TEXTURE_PREFIX + (i + 1) + ".png");
 		}
 
 		private final Modelcurios_jetpack<LivingEntity> model;
@@ -62,7 +62,7 @@ final class CuriosClientCompat {
 			boolean flying = item.hasFuel(stack) && FuelStorage.isFlying(stack);
 			int frame = flying ? (int) AnimationTickHolder.getRenderTime(slotContext.entity().level()) % FRAMES : 0;
 			RenderType type = RenderType.armorCutoutNoCull(TEXTURES[frame]);
-			model.renderToBuffer(ms, ItemRenderer.getArmorFoilBuffer(buffer, type, stack.hasFoil()), light, OverlayTexture.NO_OVERLAY, -1);
+			model.renderToBuffer(ms, ItemRenderer.getArmorFoilBuffer(buffer, type, false, stack.hasFoil()), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
 			FuelableChestplateLayer.renderBack(ms, buffer, light, slotContext.entity(), humanoid, stack, item, ChestplateVisuals::curiosJetpack);
 		}
 	}

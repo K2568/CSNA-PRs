@@ -17,31 +17,31 @@ import java.util.function.Supplier;
 
 /** Tool materials. Values are those of the former per-item MCreator tiers. */
 public enum CSAToolTier implements Tier {
-	BRASS(450, 8f, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 14, () -> Ingredient.of(tag("c:ingots/brass"))),
-	COPPER(131, 5f, BlockTags.INCORRECT_FOR_IRON_TOOL, 11, () -> Ingredient.of(tag("c:ingots/copper"))),
+	BRASS(450, 8f, 3, 14, () -> Ingredient.of(tag("forge:ingots/brass"))),
+	COPPER(131, 5f, 2, 11, () -> Ingredient.of(tag("forge:ingots/copper"))),
 	/** The copper hoe always had its own, faster tier. */
-	COPPER_HOE(131, 8f, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 11, () -> Ingredient.of(tag("c:ingots/copper"))),
-	ZINC(250, 7f, BlockTags.INCORRECT_FOR_IRON_TOOL, 11, () -> Ingredient.of(tag("c:ingots/zinc"))),
-	ROSE_QUARTZ(1644, 9f, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 14, () -> Ingredient.of(new net.minecraft.world.item.ItemStack(Items.GOLD_INGOT), AllItems.POLISHED_ROSE_QUARTZ.asStack(1))),
-	BLAZING(450, 12f, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 2, () -> Ingredient.of(Items.GOLD_INGOT, Items.BLAZE_POWDER)),
-	EXPERIENCE(270, 7f, BlockTags.INCORRECT_FOR_IRON_TOOL, 800, () -> Ingredient.of(CreateSaModItems.HEAP_OF_EXPERIENCE.get()));
+	COPPER_HOE(131, 8f, 3, 11, () -> Ingredient.of(tag("forge:ingots/copper"))),
+	ZINC(250, 7f, 2, 11, () -> Ingredient.of(tag("forge:ingots/zinc"))),
+	ROSE_QUARTZ(1644, 9f, 3, 14, () -> Ingredient.of(new net.minecraft.world.item.ItemStack(Items.GOLD_INGOT), AllItems.POLISHED_ROSE_QUARTZ.asStack(1))),
+	BLAZING(450, 12f, 3, 2, () -> Ingredient.of(Items.GOLD_INGOT, Items.BLAZE_POWDER)),
+	EXPERIENCE(270, 7f, 2, 800, () -> Ingredient.of(CreateSaModItems.HEAP_OF_EXPERIENCE.get()));
 
 	private final int uses;
 	private final float speed;
-	private final TagKey<Block> incorrectBlocks;
+	private final int level;
 	private final int enchantmentValue;
 	private final Supplier<Ingredient> repair;
 
-	CSAToolTier(int uses, float speed, TagKey<Block> incorrectBlocks, int enchantmentValue, Supplier<Ingredient> repair) {
+	CSAToolTier(int uses, float speed, int level, int enchantmentValue, Supplier<Ingredient> repair) {
 		this.uses = uses;
 		this.speed = speed;
-		this.incorrectBlocks = incorrectBlocks;
+		this.level = level;
 		this.enchantmentValue = enchantmentValue;
 		this.repair = repair;
 	}
 
 	private static TagKey<net.minecraft.world.item.Item> tag(String id) {
-		return ItemTags.create(ResourceLocation.parse(id));
+		return ItemTags.create(new ResourceLocation(id));
 	}
 
 	@Override
@@ -60,8 +60,8 @@ public enum CSAToolTier implements Tier {
 	}
 
 	@Override
-	public TagKey<Block> getIncorrectBlocksForDrops() {
-		return incorrectBlocks;
+	public int getLevel() {
+		return level;
 	}
 
 	@Override

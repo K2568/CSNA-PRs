@@ -79,8 +79,8 @@ public class FluidTankItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-		int max = displayCapacity(context.level());
+	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+		int max = displayCapacity(tooltipLevel);
 		ShiftTooltip.append(list, l -> l.add(Component.literal(Component.translatable(resource.tooltipKey).getString() + " §8" + stored(stack) + "/" + max)),
 				"item_desc." + descRoot + ".desc", "item_desc." + descRoot + ".right_click", "item_desc.filling_tank.desc2");
 	}

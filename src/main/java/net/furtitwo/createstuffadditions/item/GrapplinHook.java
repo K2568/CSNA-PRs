@@ -1,8 +1,8 @@
 package net.furtitwo.createstuffadditions.item;
 
-import net.furtitwo.createstuffadditions.compat.sable.SubLevels;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,7 +16,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -47,20 +46,19 @@ public final class GrapplinHook {
 
 	private static final String HOOKED = "tagHooked";
 	private static final String X = "xPostion", Y = "yPostion", Z = "zPostion";
-	private static final ResourceKey<Enchantment> IMPACT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:impact"));
-	private static final ResourceKey<DamageType> IMPACT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.parse("create_sa:grapplin_whisk_attack"));
+	private static final ResourceKey<DamageType> IMPACT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("create_sa:grapplin_whisk_attack"));
 
 	private GrapplinHook() {
 	}
 
 	public static boolean isHooked(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data != null && data.copyTag().getBoolean(HOOKED);
+		CompoundTag data = stack.getTag();
+		return data != null && data.getBoolean(HOOKED);
 	}
 
 	/** The hooked block. */
 	public static BlockPos hookPos(ItemStack stack) {
-		CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag tag = StackData.read(stack);
 		return BlockPos.containing(tag.getDouble(X), tag.getDouble(Y), tag.getDouble(Z));
 	}
 
@@ -81,7 +79,7 @@ public final class GrapplinHook {
 		if (hit.getType() != HitResult.Type.BLOCK)
 			return true; // the old version hooked thin air and let go on the next tick: just swing the arm
 		BlockPos pos = hit.getBlockPos();
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+		StackData.update(stack, tag -> {
 			tag.putBoolean(HOOKED, true);
 			tag.putDouble(X, pos.getX());
 			tag.putDouble(Y, pos.getY());
@@ -110,15 +108,15 @@ public final class GrapplinHook {
 		}
 		// Old formula: direction to the block centre, normalised by the distance to the block corner.
 		// Both are projected to the world, as the hooked block may be on a moving Sable structure.
-		double distance = player.position().distanceTo(SubLevels.toWorld(level, Vec3.atLowerCornerOf(pos)));
+		double distance = player.position().distanceTo(Vec3.atLowerCornerOf(pos));
 		if (distance > 1.0E-4) {
-			Vec3 toCenter = SubLevels.toWorld(level, Vec3.atCenterOf(pos)).subtract(player.position());
+			Vec3 toCenter = Vec3.atCenterOf(pos).subtract(player.position());
 			player.setDeltaMovement(player.getDeltaMovement().add(toCenter.scale(PULL / distance)));
 		}
 		if (player.getDeltaMovement().y >= -0.2)
 			player.fallDistance = 0;
 		if (!level.isClientSide()) {
-			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.NEUTRAL, 0.25f, 0.5f);
+			level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.NEUTRAL, 0.25f, 0.5f);
 			if (player.tickCount % (DRAIN_INTERVAL + 1) == 0)
 				FuelStorage.consume(stack, FuelType.HEAT, DRAIN_MB);
 		}
@@ -126,12 +124,12 @@ public final class GrapplinHook {
 
 	public static void release(ItemStack stack) {
 		if (isHooked(stack))
-			CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(HOOKED, false));
+			StackData.update(stack, tag -> tag.putBoolean(HOOKED, false));
 	}
 
 	/** Impact enchantment: hurts and bounces off entities next to the player, scaled by the player's speed. */
 	private static void impact(Level level, Player player, ItemStack stack) {
-		int impact = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(IMPACT).map(stack::getEnchantmentLevel).orElse(0);
+		int impact = CreateSaModEnchantments.level(stack, CreateSaModEnchantments.IMPACT);
 		if (impact <= 0 || level.isClientSide())
 			return;
 		Vec3 v = player.getDeltaMovement();

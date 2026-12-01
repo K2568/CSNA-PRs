@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "category": "misc",
+  "pattern": [
+    "00100",
+    "20302",
+    "40204"
+  ],
+  "key": {
+    "0": {
+      "tag": "forge:ingots/brass"
+    },
+    "1": {
+      "item": "create:flywheel"
+    },
+    "2": {
+      "item": "create:andesite_alloy"
+    },
+    "3": {
+      "item": "create_sa:steam_engine"
+    },
+    "4": {
+      "tag": "forge:storage_blocks/brass"
+    }
+  },
+  "result": {
+    "item": "create_sa:brass_exoskeleton_chestplate",
+    "count": 1
+  }
+}

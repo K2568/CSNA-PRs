@@ -1,7 +1,7 @@
 package net.furtitwo.createstuffadditions.client.renderer.item;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -28,8 +28,8 @@ import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 public class PortableDrillItemRenderer extends CustomRenderedItemModelRenderer {
-	protected static final PartialModel COG = PartialModel.of(ResourceLocation.parse("create_sa:item_renderer/portable_drill_cog"));
-	protected static final PartialModel HEAD = PartialModel.of(ResourceLocation.parse("create_sa:item_renderer/portable_drill_head"));
+	protected static final PartialModel COG = PartialModel.of(new ResourceLocation("create_sa:item_renderer/portable_drill_cog"));
+	protected static final PartialModel HEAD = PartialModel.of(new ResourceLocation("create_sa:item_renderer/portable_drill_head"));
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
@@ -45,7 +45,7 @@ public class PortableDrillItemRenderer extends CustomRenderedItemModelRenderer {
 		float offset = -0.125f;
 		float worldTime = AnimationTickHolder.getRenderTime() / 10;
 		float angle = worldTime * -12.5f;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		int fuel = 0;
 		int water = 0;
 		if (handler != null) {

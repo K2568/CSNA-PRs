@@ -1,9 +1,15 @@
 package net.furtitwo.createstuffadditions.item.tool;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraftforge.common.ForgeMod;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import java.util.UUID;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -16,7 +22,6 @@ import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -27,9 +32,13 @@ import java.util.List;
  * Replaces the 27 MCreator tool classes that only differed by these values.
  */
 public final class CSATools {
-	/** Same ids as {@code Item.BASE_ATTACK_DAMAGE_ID / BASE_ATTACK_SPEED_ID} (protected there). */
-	private static final ResourceLocation BASE_ATTACK_DAMAGE = ResourceLocation.withDefaultNamespace("base_attack_damage");
-	private static final ResourceLocation BASE_ATTACK_SPEED = ResourceLocation.withDefaultNamespace("base_attack_speed");
+	/**
+	 * The vanilla {@code Item.BASE_ATTACK_DAMAGE_UUID / BASE_ATTACK_SPEED_UUID} objects themselves: the tooltip shows the green
+	 * "When in Main Hand: X Attack Damage" lines only when the modifier id is that exact instance ({@code ==}).
+	 */
+	private static final UUID BASE_ATTACK_DAMAGE = VanillaIds.DAMAGE;
+	private static final UUID BASE_ATTACK_SPEED = VanillaIds.SPEED;
+	private static final UUID REACH_UUID = UUID.fromString("5D6F0BA2-1186-46AC-B896-C61C5CEE99CC");
 
 	private CSATools() {
 	}
@@ -40,13 +49,14 @@ public final class CSATools {
 
 	/** Creates a tool. {@code reachBonus} adds block interaction range (rose quartz tools). */
 	public static Item create(Kind kind, Tier tier, float damage, float attackSpeed, double reachBonus, ToolBehaviour behaviour) {
-		Item.Properties props = new Item.Properties().attributes(attributes(tier, damage, attackSpeed, reachBonus));
+		Item.Properties props = new Item.Properties();
+		Multimap<Attribute, AttributeModifier> attrs = attributes(tier, damage, attackSpeed, reachBonus);
 		return switch (kind) {
-			case PICKAXE -> new Pickaxe(tier, props, behaviour);
-			case AXE -> new Axe(tier, props, behaviour);
-			case SHOVEL -> new Shovel(tier, props, behaviour);
-			case HOE -> new Hoe(tier, props, behaviour);
-			case SWORD -> new Sword(tier, props, behaviour);
+			case PICKAXE -> new Pickaxe(tier, props, behaviour, attrs);
+			case AXE -> new Axe(tier, props, behaviour, attrs);
+			case SHOVEL -> new Shovel(tier, props, behaviour, attrs);
+			case HOE -> new Hoe(tier, props, behaviour, attrs);
+			case SWORD -> new Sword(tier, props, behaviour, attrs);
 		};
 	}
 
@@ -54,14 +64,14 @@ public final class CSATools {
 		return create(kind, tier, damage, attackSpeed, 0, ToolBehaviour.NONE);
 	}
 
-	/** Same modifiers as {@code DiggerItem/SwordItem.createAttributes}, plus the optional reach bonus first. */
-	private static ItemAttributeModifiers attributes(Tier tier, float damage, float attackSpeed, double reachBonus) {
-		ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+	/** Same modifiers as the vanilla tool constructors (damage + tier bonus, speed), plus the optional reach bonus. */
+	private static Multimap<Attribute, AttributeModifier> attributes(Tier tier, float damage, float attackSpeed, double reachBonus) {
+		ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
 		if (reachBonus != 0)
-			builder.add(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(ResourceLocation.withDefaultNamespace("base_block_interaction_range"), reachBonus, AttributeModifier.Operation.ADD_VALUE),
-					EquipmentSlotGroup.MAINHAND);
-		return builder.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE, damage + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build();
+			builder.put(ForgeMod.BLOCK_REACH.get(), new AttributeModifier(REACH_UUID, "Tool modifier", reachBonus, AttributeModifier.Operation.ADDITION));
+		builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE, "Tool modifier", damage + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADDITION));
+		builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED, "Tool modifier", attackSpeed, AttributeModifier.Operation.ADDITION));
+		return builder.build();
 	}
 
 	// ---- one subclass per vanilla tool type, all delegating to the behaviour ----
@@ -69,9 +79,17 @@ public final class CSATools {
 	public static class Pickaxe extends PickaxeItem {
 		private final ToolBehaviour behaviour;
 
-		Pickaxe(Tier tier, Item.Properties props, ToolBehaviour behaviour) {
-			super(tier, props);
+		private final Multimap<Attribute, AttributeModifier> attrs;
+
+		Pickaxe(Tier tier, Item.Properties props, ToolBehaviour behaviour, Multimap<Attribute, AttributeModifier> attrs) {
+			super(tier, 0, 0f, props);
 			this.behaviour = behaviour;
+			this.attrs = attrs;
+		}
+
+		@Override
+		public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+			return slot == EquipmentSlot.MAINHAND ? attrs : super.getDefaultAttributeModifiers(slot);
 		}
 
 		@Override
@@ -89,8 +107,8 @@ public final class CSATools {
 		}
 
 		@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-			super.appendHoverText(stack, context, list, flag);
+		public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+			super.appendHoverText(stack, tooltipLevel, list, flag);
 			behaviour.appendTooltip(stack, list);
 		}
 
@@ -103,9 +121,17 @@ public final class CSATools {
 	public static class Axe extends AxeItem {
 		private final ToolBehaviour behaviour;
 
-		Axe(Tier tier, Item.Properties props, ToolBehaviour behaviour) {
-			super(tier, props);
+		private final Multimap<Attribute, AttributeModifier> attrs;
+
+		Axe(Tier tier, Item.Properties props, ToolBehaviour behaviour, Multimap<Attribute, AttributeModifier> attrs) {
+			super(tier, 0f, 0f, props);
 			this.behaviour = behaviour;
+			this.attrs = attrs;
+		}
+
+		@Override
+		public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+			return slot == EquipmentSlot.MAINHAND ? attrs : super.getDefaultAttributeModifiers(slot);
 		}
 
 		@Override
@@ -123,8 +149,8 @@ public final class CSATools {
 		}
 
 		@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-			super.appendHoverText(stack, context, list, flag);
+		public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+			super.appendHoverText(stack, tooltipLevel, list, flag);
 			behaviour.appendTooltip(stack, list);
 		}
 
@@ -137,9 +163,17 @@ public final class CSATools {
 	public static class Shovel extends ShovelItem {
 		private final ToolBehaviour behaviour;
 
-		Shovel(Tier tier, Item.Properties props, ToolBehaviour behaviour) {
-			super(tier, props);
+		private final Multimap<Attribute, AttributeModifier> attrs;
+
+		Shovel(Tier tier, Item.Properties props, ToolBehaviour behaviour, Multimap<Attribute, AttributeModifier> attrs) {
+			super(tier, 0f, 0f, props);
 			this.behaviour = behaviour;
+			this.attrs = attrs;
+		}
+
+		@Override
+		public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+			return slot == EquipmentSlot.MAINHAND ? attrs : super.getDefaultAttributeModifiers(slot);
 		}
 
 		@Override
@@ -157,8 +191,8 @@ public final class CSATools {
 		}
 
 		@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-			super.appendHoverText(stack, context, list, flag);
+		public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+			super.appendHoverText(stack, tooltipLevel, list, flag);
 			behaviour.appendTooltip(stack, list);
 		}
 
@@ -171,9 +205,17 @@ public final class CSATools {
 	public static class Hoe extends HoeItem {
 		private final ToolBehaviour behaviour;
 
-		Hoe(Tier tier, Item.Properties props, ToolBehaviour behaviour) {
-			super(tier, props);
+		private final Multimap<Attribute, AttributeModifier> attrs;
+
+		Hoe(Tier tier, Item.Properties props, ToolBehaviour behaviour, Multimap<Attribute, AttributeModifier> attrs) {
+			super(tier, 0, 0f, props);
 			this.behaviour = behaviour;
+			this.attrs = attrs;
+		}
+
+		@Override
+		public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+			return slot == EquipmentSlot.MAINHAND ? attrs : super.getDefaultAttributeModifiers(slot);
 		}
 
 		@Override
@@ -191,8 +233,8 @@ public final class CSATools {
 		}
 
 		@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-			super.appendHoverText(stack, context, list, flag);
+		public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+			super.appendHoverText(stack, tooltipLevel, list, flag);
 			behaviour.appendTooltip(stack, list);
 		}
 
@@ -205,9 +247,17 @@ public final class CSATools {
 	public static class Sword extends SwordItem {
 		private final ToolBehaviour behaviour;
 
-		Sword(Tier tier, Item.Properties props, ToolBehaviour behaviour) {
-			super(tier, props);
+		private final Multimap<Attribute, AttributeModifier> attrs;
+
+		Sword(Tier tier, Item.Properties props, ToolBehaviour behaviour, Multimap<Attribute, AttributeModifier> attrs) {
+			super(tier, 0, 0f, props);
 			this.behaviour = behaviour;
+			this.attrs = attrs;
+		}
+
+		@Override
+		public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+			return slot == EquipmentSlot.MAINHAND ? attrs : super.getDefaultAttributeModifiers(slot);
 		}
 
 		@Override
@@ -225,14 +275,24 @@ public final class CSATools {
 		}
 
 		@Override
-		public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-			super.appendHoverText(stack, context, list, flag);
+		public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+			super.appendHoverText(stack, tooltipLevel, list, flag);
 			behaviour.appendTooltip(stack, list);
 		}
 
 		@Override
 		public boolean isFoil(ItemStack stack) {
 			return behaviour.isFoil(stack) || super.isFoil(stack);
+		}
+	}
+
+	/** Only here to read the protected vanilla ids. */
+	private static final class VanillaIds extends Item {
+		static final UUID DAMAGE = BASE_ATTACK_DAMAGE_UUID;
+		static final UUID SPEED = BASE_ATTACK_SPEED_UUID;
+
+		private VanillaIds() {
+			super(new Item.Properties());
 		}
 	}
 }

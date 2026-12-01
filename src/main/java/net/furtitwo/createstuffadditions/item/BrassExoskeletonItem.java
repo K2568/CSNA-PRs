@@ -16,15 +16,15 @@ import java.util.List;
 
 /** Steam exoskeleton: Strength I + Haste I. */
 public class BrassExoskeletonItem extends ExoskeletonItem {
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/entities/brass_exoskeleton.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/entities/brass_exoskeleton.png");
 
 	public BrassExoskeletonItem() {
 		super(CSAArmorMaterials.BRASS_EXOSKELETON, new Item.Properties(), FuelType.STEAM, "brass_exoskeleton", true,
-				List.of(new Effect(MobEffects.DAMAGE_BOOST, 18, 0), new Effect(MobEffects.DIG_SPEED, 19, 0)), 80, ResourceLocation.parse("create_sa:steam_noise"), 0.1f, 2f);
+				List.of(new Effect(MobEffects.DAMAGE_BOOST, 18, 0), new Effect(MobEffects.DIG_SPEED, 19, 0)), 80, new ResourceLocation("create_sa:steam_noise"), 0.1f, 2f);
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return TEXTURE;
 	}
 }

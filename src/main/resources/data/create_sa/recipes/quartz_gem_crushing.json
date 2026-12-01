@@ -1,0 +1,16 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "forge:gems/quartz"
+    }
+  ],
+  "processingTime": 100,
+  "results": [
+    {
+      "chance": 0.3,
+      "count": 1,
+      "item": "create:experience_nugget"
+    }
+  ]
+}

@@ -1,21 +1,20 @@
 package net.furtitwo.createstuffadditions.client;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraftforge.registries.RegistryObject;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import java.util.Map.Entry;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import net.furtitwo.createstuffadditions.network.CreateSaModVariables.MapVariables;
 
@@ -27,22 +26,18 @@ import java.util.function.Predicate;
  * Shows the mod's enchantments that the server config disables as a red "Name [Disabled]" line,
  * on enchanted items and on enchanted books. Uses the server values synced through the map variables.
  */
-@EventBusSubscriber(Dist.CLIENT)
+@Mod.EventBusSubscriber(Dist.CLIENT)
 public final class DisabledEnchantmentTooltip {
 	/** Enchantment -> "is enabled" flag. */
-	private static final Map<ResourceKey<Enchantment>, Predicate<MapVariables>> TOGGLES = Map.of(
-			key("above_the_clouds"), v -> v.enableAboveCloudEnchant,
-			key("digging"), v -> v.enableDiggingEnchant,
-			key("chunk_eater"), v -> v.enableChunkEaterEnchant,
-			key("impact"), v -> v.enableImpactEnchant,
-			key("gravity_gun"), v -> v.enableGravityGunEnchant,
-			key("hellfire"), v -> v.enableHellfireEnchant);
+	private static final Map<RegistryObject<Enchantment>, Predicate<MapVariables>> TOGGLES = Map.of(
+			CreateSaModEnchantments.ABOVE_THE_CLOUDS, v -> v.enableAboveCloudEnchant,
+			CreateSaModEnchantments.DIGGING, v -> v.enableDiggingEnchant,
+			CreateSaModEnchantments.CHUNK_EATER, v -> v.enableChunkEaterEnchant,
+			CreateSaModEnchantments.IMPACT, v -> v.enableImpactEnchant,
+			CreateSaModEnchantments.GRAVITY_GUN, v -> v.enableGravityGunEnchant,
+			CreateSaModEnchantments.HELLFIRE, v -> v.enableHellfireEnchant);
 
 	private DisabledEnchantmentTooltip() {
-	}
-
-	private static ResourceKey<Enchantment> key(String name) {
-		return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("create_sa", name));
 	}
 
 	@SubscribeEvent
@@ -51,23 +46,17 @@ public final class DisabledEnchantmentTooltip {
 		if (level == null)
 			return;
 		ItemStack stack = event.getItemStack();
-		ItemEnchantments enchants = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-		ItemEnchantments stored = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-		if (enchants.isEmpty() && stored.isEmpty())
+		// Covers both enchanted items and enchanted books (stored enchantments)
+		Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(stack);
+		if (enchants.isEmpty())
 			return;
 		MapVariables vars = MapVariables.get(level);
 		List<Component> lines = event.getToolTip();
-		mark(enchants, vars, lines);
-		mark(stored, vars, lines);
-	}
-
-	private static void mark(ItemEnchantments enchants, MapVariables vars, List<Component> lines) {
-		for (var entry : enchants.entrySet()) {
-			Holder<Enchantment> holder = entry.getKey();
-			Predicate<MapVariables> enabled = holder.unwrapKey().map(TOGGLES::get).orElse(null);
-			if (enabled == null || enabled.test(vars))
+		for (Entry<RegistryObject<Enchantment>, Predicate<MapVariables>> toggle : TOGGLES.entrySet()) {
+			Integer lvl = enchants.get(toggle.getKey().get());
+			if (lvl == null || toggle.getValue().test(vars))
 				continue;
-			Component original = Enchantment.getFullname(holder, entry.getIntValue());
+			Component original = toggle.getKey().get().getFullname(lvl);
 			int index = lines.indexOf(original);
 			if (index >= 0)
 				lines.set(index, original.copy().withStyle(ChatFormatting.RED).append(" ")

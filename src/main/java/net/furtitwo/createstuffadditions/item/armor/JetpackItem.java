@@ -1,6 +1,7 @@
 package net.furtitwo.createstuffadditions.item.armor;
 
-import net.furtitwo.createstuffadditions.compat.sable.SubLevels;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,7 +35,6 @@ import java.util.function.ToDoubleFunction;
  */
 public abstract class JetpackItem extends FuelableChestplateItem {
 	public static final String FLYING_KEY = "CsaFlying";
-	private static final ResourceKey<Enchantment> ABOVE_THE_CLOUDS = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:above_the_clouds"));
 
 	/**
 	 * Per-tier constants. Intervals are in ticks between two fuel drains for each flight mode.
@@ -46,7 +46,7 @@ public abstract class JetpackItem extends FuelableChestplateItem {
 
 	protected final Stats stats;
 
-	protected JetpackItem(Holder<ArmorMaterial> material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral, Stats stats) {
+	protected JetpackItem(ArmorMaterial material, Item.Properties properties, FuelType fuelType, String descKey, boolean piglinNeutral, Stats stats) {
 		super(material, properties, fuelType, descKey, piglinNeutral);
 		this.stats = stats;
 	}
@@ -152,13 +152,13 @@ public abstract class JetpackItem extends FuelableChestplateItem {
 	private boolean ignoresHeightLimit(ItemStack stack, Level level, MapVariables vars) {
 		if (!vars.enableAboveCloudEnchant)
 			return false;
-		return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(ABOVE_THE_CLOUDS).map(stack::getEnchantmentLevel).orElse(0) != 0;
+		return CreateSaModEnchantments.level(stack, CreateSaModEnchantments.ABOVE_THE_CLOUDS) != 0;
 	}
 
 	/** True when a block lies at most {@code maxHeight} blocks below the player, in the world or on a Sable structure. */
 	private static boolean isWithinHeight(Level level, Player player, int maxHeight) {
 		for (int depth = 1; depth <= maxHeight; depth++) {
-			if (SubLevels.hasBlockAt(level, new Vec3(player.getX(), player.getY() - depth, player.getZ())))
+			if (!level.isEmptyBlock(BlockPos.containing(player.getX(), player.getY() - depth, player.getZ())))
 				return true;
 		}
 		return false;

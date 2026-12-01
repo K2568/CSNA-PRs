@@ -16,15 +16,15 @@ import java.util.List;
 
 /** Hydraulic exoskeleton: Strength II but Mining Fatigue I. */
 public class CopperExoskeletonItem extends ExoskeletonItem {
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/entities/copper_exoskeleton.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/entities/copper_exoskeleton.png");
 
 	public CopperExoskeletonItem() {
 		super(CSAArmorMaterials.COPPER_EXOSKELETON, new Item.Properties(), FuelType.HYDRAULIC, "copper_exoskeleton", false,
-				List.of(new Effect(MobEffects.DAMAGE_BOOST, 18, 1), new Effect(MobEffects.DIG_SLOWDOWN, 19, 0)), 40, ResourceLocation.parse("item.bucket.empty"), 0.05f, 2f);
+				List.of(new Effect(MobEffects.DAMAGE_BOOST, 18, 1), new Effect(MobEffects.DIG_SLOWDOWN, 19, 0)), 40, new ResourceLocation("item.bucket.empty"), 0.05f, 2f);
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return TEXTURE;
 	}
 }

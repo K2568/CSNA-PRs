@@ -1,8 +1,10 @@
 package net.furtitwo.createstuffadditions.logic.tool;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.registries.RegistryObject;
+import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,8 +36,6 @@ import java.util.List;
  * fatigue while a tank is empty. Tank 0 holds the fuel, tank 1 the water.
  */
 public final class PortableDrill {
-	private static final ResourceKey<Enchantment> CHUNK_EATER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:chunk_eater"));
-	private static final ResourceKey<Enchantment> DIGGING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:digging"));
 	private static final int FLUID_PER_BLOCK = 10;
 
 	/** Digging: blocks around the mined one, by axis of the face the player looks at. */
@@ -50,18 +50,18 @@ public final class PortableDrill {
 
 	/** Called from {@code Item.mineBlock}; {@code minedState} is the state of the block that was broken. */
 	public static void onBlockBroken(LevelAccessor world, BlockPos pos, BlockState minedState, Entity entity, ItemStack drill) {
-		IFluidHandlerItem tanks = drill.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem tanks = drill.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (tanks.getFluidInTank(0).getAmount() <= 0 || tanks.getFluidInTank(1).getAmount() <= 0)
 			return;
 		consumeFluids(drill, FLUID_PER_BLOCK);
 
-		if (enchantLevel(world, drill, CHUNK_EATER) != 0 && CreateSaModVariables.MapVariables.get(world).enableChunkEaterEnchant && !entity.isShiftKeyDown() && isBreakable(world, pos)) {
-			double maxBlocks = 2 + Math.round(Math.min(enchantLevel(world, drill, CHUNK_EATER), 10) * 1.5);
+		if (enchantLevel(world, drill, CreateSaModEnchantments.CHUNK_EATER) != 0 && CreateSaModVariables.MapVariables.get(world).enableChunkEaterEnchant && !entity.isShiftKeyDown() && isBreakable(world, pos)) {
+			double maxBlocks = 2 + Math.round(Math.min(enchantLevel(world, drill, CreateSaModEnchantments.CHUNK_EATER), 10) * 1.5);
 			double mined = mineVein(world, maxBlocks, pos, minedState);
 			consumeFluids(drill, (int) (FLUID_PER_BLOCK * mined));
 		}
 
-		if (enchantLevel(world, drill, DIGGING) != 0 && CreateSaModVariables.MapVariables.get(world).enableDiggingEnchant && !entity.isShiftKeyDown() && world.getBlockState(pos).is(BlockTags.MINEABLE_WITH_PICKAXE)) {
+		if (enchantLevel(world, drill, CreateSaModEnchantments.DIGGING) != 0 && CreateSaModVariables.MapVariables.get(world).enableDiggingEnchant && !entity.isShiftKeyDown() && world.getBlockState(pos).is(BlockTags.MINEABLE_WITH_PICKAXE)) {
 			Vec3 eye = entity.getEyePosition(1f);
 			Direction face = entity.level().clip(new ClipContext(eye, eye.add(entity.getViewVector(1f).scale(5)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, entity)).getDirection();
 			List<Cut> cuts = switch (face.getAxis()) {
@@ -76,7 +76,7 @@ public final class PortableDrill {
 
 	/** Called every tick while the drill is the selected hotbar item: mining fatigue III while a tank is empty. */
 	public static void onSelectedTick(Entity entity, ItemStack drill) {
-		IFluidHandlerItem tanks = drill.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem tanks = drill.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (tanks.getFluidInTank(0).getAmount() <= 0 || tanks.getFluidInTank(1).getAmount() <= 0) {
 			if (entity instanceof LivingEntity living && !living.level().isClientSide())
 				living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 2, 2, false, false));
@@ -128,8 +128,8 @@ public final class PortableDrill {
 		CustomFluidHandlerItemStack.drainTank(drill, new FluidStack(Fluids.LAVA, amount), false);
 	}
 
-	private static int enchantLevel(LevelAccessor world, ItemStack stack, ResourceKey<Enchantment> key) {
-		return stack.getEnchantmentLevel(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key));
+	private static int enchantLevel(LevelAccessor world, ItemStack stack, RegistryObject<Enchantment> key) {
+		return CreateSaModEnchantments.level(stack, key);
 	}
 
 	/** One block of the Digging pattern: offsets of the block whose tag is tested, whose hardness is tested, and that is broken. */

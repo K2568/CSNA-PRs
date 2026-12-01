@@ -17,8 +17,8 @@ import net.furtitwo.createstuffadditions.fuel.FuelType;
 
 /** Steam jetpack built for the Nether: boosted and able to glide in lava, fire resistant. */
 public class NetheriteJetpackItem extends JetpackItem {
-	public static final Stats STATS = new Stats(v -> v.netheriteJetpackSpeed, v -> v.netheriteJetpackMaxHeight, 30, 5, 20, 2, 3, 0.1, 0.3, 0.15, 0.1, ResourceLocation.parse("create_sa:steam_noise"), 0.1f, 2f);
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/entities/netherite_jetpack.png");
+	public static final Stats STATS = new Stats(v -> v.netheriteJetpackSpeed, v -> v.netheriteJetpackMaxHeight, 30, 5, 20, 2, 3, 0.1, 0.3, 0.15, 0.1, new ResourceLocation("create_sa:steam_noise"), 0.1f, 2f);
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/entities/netherite_jetpack.png");
 
 	public NetheriteJetpackItem() {
 		super(CSAArmorMaterials.NETHERITE_JETPACK, new Item.Properties().fireResistant(), FuelType.STEAM, "brass_jetpack", true, STATS); // shares the brass jetpack description text
@@ -55,7 +55,7 @@ public class NetheriteJetpackItem extends JetpackItem {
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return TEXTURE;
 	}
 }

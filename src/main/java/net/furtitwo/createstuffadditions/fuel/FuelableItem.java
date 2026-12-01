@@ -1,6 +1,6 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;

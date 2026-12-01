@@ -1,35 +1,35 @@
 package net.furtitwo.createstuffadditions.configuration;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public class CreateSaConfigConfiguration {
-	public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-	public static final ModConfigSpec SPEC;
+	public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+	public static final ForgeConfigSpec SPEC;
 
-	public static final ModConfigSpec.ConfigValue<Double> BRASSJETPACKMAXHEIGHT;
-	public static final ModConfigSpec.ConfigValue<Double> ANDESITEJETPACKMAXHEIGHT;
-	public static final ModConfigSpec.ConfigValue<Double> COPPERJETPACKMAXHEIGHT;
-	public static final ModConfigSpec.ConfigValue<Double> NETHERITEJETPACKMAXHEIGHT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEABOVECLOUDENCHANT;
-	public static final ModConfigSpec.ConfigValue<Double> BRASSJETPACKSPEED;
-	public static final ModConfigSpec.ConfigValue<Double> ANDESITEJETPACKSPEED;
-	public static final ModConfigSpec.ConfigValue<Double> COPPERJETPACKSPEED;
-	public static final ModConfigSpec.ConfigValue<Double> NETHERITEJETPACKSPEED;
-	public static final ModConfigSpec.ConfigValue<Double> GRAPPLINWHISKSPEED;
-	public static final ModConfigSpec.ConfigValue<Double> GADGETCAPACITY;
-	public static final ModConfigSpec.ConfigValue<Double> SMALLTANKCAPACITY;
-	public static final ModConfigSpec.ConfigValue<Double> MEDIUMTANKCAPACITY;
-	public static final ModConfigSpec.ConfigValue<Double> LARGETANKCAPACITY;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEDIGGINGENCHANT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEIMPACTENCHANT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEGRAVITYGUNENCHANT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEHELLFIREENCHANT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLECHUNKEATERENCHANT;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEDRILLDRONEMODULE;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEFANDRONEMODULE;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEMAGNETDRONEMODULE;
-	public static final ModConfigSpec.ConfigValue<Boolean> ENABLEVAULTDRONEMODULE;
-	public static final ModConfigSpec.ConfigValue<Boolean> MAGNETMODULEBLOCKLIMITATION;
+	public static final ForgeConfigSpec.ConfigValue<Double> BRASSJETPACKMAXHEIGHT;
+	public static final ForgeConfigSpec.ConfigValue<Double> ANDESITEJETPACKMAXHEIGHT;
+	public static final ForgeConfigSpec.ConfigValue<Double> COPPERJETPACKMAXHEIGHT;
+	public static final ForgeConfigSpec.ConfigValue<Double> NETHERITEJETPACKMAXHEIGHT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEABOVECLOUDENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Double> BRASSJETPACKSPEED;
+	public static final ForgeConfigSpec.ConfigValue<Double> ANDESITEJETPACKSPEED;
+	public static final ForgeConfigSpec.ConfigValue<Double> COPPERJETPACKSPEED;
+	public static final ForgeConfigSpec.ConfigValue<Double> NETHERITEJETPACKSPEED;
+	public static final ForgeConfigSpec.ConfigValue<Double> GRAPPLINWHISKSPEED;
+	public static final ForgeConfigSpec.ConfigValue<Double> GADGETCAPACITY;
+	public static final ForgeConfigSpec.ConfigValue<Double> SMALLTANKCAPACITY;
+	public static final ForgeConfigSpec.ConfigValue<Double> MEDIUMTANKCAPACITY;
+	public static final ForgeConfigSpec.ConfigValue<Double> LARGETANKCAPACITY;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEDIGGINGENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEIMPACTENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEGRAVITYGUNENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEHELLFIREENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLECHUNKEATERENCHANT;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEDRILLDRONEMODULE;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEFANDRONEMODULE;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEMAGNETDRONEMODULE;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> ENABLEVAULTDRONEMODULE;
+	public static final ForgeConfigSpec.ConfigValue<Boolean> MAGNETMODULEBLOCKLIMITATION;
 	static {
 		BUILDER.push("Jetpack Height Restriction");
 		BRASSJETPACKMAXHEIGHT = BUILDER.define("brassJetpackMaxHeight", (double) 28);

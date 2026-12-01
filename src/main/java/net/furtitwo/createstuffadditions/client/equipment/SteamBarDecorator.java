@@ -1,7 +1,7 @@
 package net.furtitwo.createstuffadditions.client.equipment;
 
-import net.neoforged.neoforge.client.IItemDecorator;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.client.IItemDecorator;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

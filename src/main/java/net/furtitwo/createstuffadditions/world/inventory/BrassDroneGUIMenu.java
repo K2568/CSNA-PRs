@@ -1,10 +1,10 @@
 package net.furtitwo.createstuffadditions.world.inventory;
 
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraftforge.items.SlotItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +48,7 @@ public class BrassDroneGUIMenu extends AbstractContainerMenu implements Supplier
 			this.entityId = extraData.readVarInt();
 			this.boundEntity = this.world.getEntity(this.entityId);
 			if (this.boundEntity != null) {
-				IItemHandler cap = this.boundEntity.getCapability(Capabilities.ItemHandler.ENTITY);
+				IItemHandler cap = this.boundEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
 				if (cap != null) {
 					this.internal = cap;
 					this.bound = true;

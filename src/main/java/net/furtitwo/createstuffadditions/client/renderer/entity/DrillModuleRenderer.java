@@ -16,8 +16,8 @@ public class DrillModuleRenderer extends MobRenderer<DrillModuleEntity, Modeldri
 	@Override
 	public ResourceLocation getTextureLocation(DrillModuleEntity entity) {
 		if (entity.getPersistentData().getBoolean("tagActive")) {
-			return ResourceLocation.parse("create_sa:textures/entities/moving_drill_module.png");
+			return new ResourceLocation("create_sa:textures/entities/moving_drill_module.png");
 		}
-		return ResourceLocation.parse("create_sa:textures/entities/static_drill_module.png");
+		return new ResourceLocation("create_sa:textures/entities/static_drill_module.png");
 	}
 }

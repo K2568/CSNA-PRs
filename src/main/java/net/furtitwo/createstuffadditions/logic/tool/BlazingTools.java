@@ -9,7 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -47,7 +47,7 @@ public final class BlazingTools {
 
 	/** Hit hook shared by every blazing tool: sets the target on fire for 15 s, then the Nether repair. */
 	public static void onHit(ItemStack tool, Entity target) {
-		target.igniteForSeconds(15);
+		target.setSecondsOnFire(15);
 		repairInNether(target, tool);
 	}
 
@@ -58,6 +58,6 @@ public final class BlazingTools {
 	}
 
 	private static ItemStack smelt(Level level, ItemStack input) {
-		return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), level).map(recipe -> recipe.value().getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
+		return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(input), level).map(recipe -> recipe.getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
 	}
 }

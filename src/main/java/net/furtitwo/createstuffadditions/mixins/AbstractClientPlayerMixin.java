@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
@@ -40,24 +39,19 @@ public abstract class AbstractClientPlayerMixin extends Player {
 		super(level, pos, yRot, gameProfile);
 	}
 
-	@Inject(method = "getSkin", at = @At("TAIL"), cancellable = true)
-	public void getSkinMixin(CallbackInfoReturnable<PlayerSkin> cir) {
+	@Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true)
+	public void getCloakTextureLocationMixin(CallbackInfoReturnable<ResourceLocation> cir) {
 		PlayerInfo playerInfo = this.getPlayerInfo();
-		if (playerInfo != null) {
-			String username = playerInfo.getProfile().getName();
-			if (UnusualCapeList.contains(username)) {
-				PlayerSkin playerSkin = cir.getReturnValue();
-				cir.setReturnValue(new PlayerSkin(playerSkin.texture(), playerSkin.textureUrl(), ResourceLocation.parse("create_sa:textures/capes/unusual_squad.png"), playerSkin.elytraTexture(), playerSkin.model(), playerSkin.secure()));
-			} else if (AlphaTestCapeList.contains(username)) {
-				PlayerSkin playerSkin = cir.getReturnValue();
-				cir.setReturnValue(new PlayerSkin(playerSkin.texture(), playerSkin.textureUrl(), ResourceLocation.parse("create_sa:textures/capes/alpha_tester.png"), playerSkin.elytraTexture(), playerSkin.model(), playerSkin.secure()));
-			} else if (TranslatorCapeList.contains(username)) {
-				PlayerSkin playerSkin = cir.getReturnValue();
-				cir.setReturnValue(new PlayerSkin(playerSkin.texture(), playerSkin.textureUrl(), ResourceLocation.parse("create_sa:textures/capes/translator.png"), playerSkin.elytraTexture(), playerSkin.model(), playerSkin.secure()));
-			} else if (DreamySMPCapeList.contains(username)) {
-				PlayerSkin playerSkin = cir.getReturnValue();
-				cir.setReturnValue(new PlayerSkin(playerSkin.texture(), playerSkin.textureUrl(), ResourceLocation.parse("create_sa:textures/capes/dreamy_smp.png"), playerSkin.elytraTexture(), playerSkin.model(), playerSkin.secure()));
-			}
-		}
+		if (playerInfo == null)
+			return;
+		String username = playerInfo.getProfile().getName();
+		if (UnusualCapeList.contains(username))
+			cir.setReturnValue(new ResourceLocation("create_sa:textures/capes/unusual_squad.png"));
+		else if (AlphaTestCapeList.contains(username))
+			cir.setReturnValue(new ResourceLocation("create_sa:textures/capes/alpha_tester.png"));
+		else if (TranslatorCapeList.contains(username))
+			cir.setReturnValue(new ResourceLocation("create_sa:textures/capes/translator.png"));
+		else if (DreamySMPCapeList.contains(username))
+			cir.setReturnValue(new ResourceLocation("create_sa:textures/capes/dreamy_smp.png"));
 	}
 }

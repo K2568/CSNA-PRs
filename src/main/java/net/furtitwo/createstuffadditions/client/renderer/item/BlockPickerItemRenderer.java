@@ -1,14 +1,13 @@
 package net.furtitwo.createstuffadditions.client.renderer.item;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.furtitwo.createstuffadditions.util.StackData;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.util.Mth;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,8 +28,8 @@ import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 public class BlockPickerItemRenderer extends CustomRenderedItemModelRenderer {
-	protected static final PartialModel COG = PartialModel.of(ResourceLocation.parse("create_sa:item_renderer/block_picker_cog"));
-	protected static final PartialModel MAGNET = PartialModel.of(ResourceLocation.parse("create_sa:item_renderer/block_picker_magnet"));
+	protected static final PartialModel COG = PartialModel.of(new ResourceLocation("create_sa:item_renderer/block_picker_cog"));
+	protected static final PartialModel MAGNET = PartialModel.of(new ResourceLocation("create_sa:item_renderer/block_picker_magnet"));
 
 	@Override
 	protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer, ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light, int overlay) {
@@ -44,9 +43,9 @@ public class BlockPickerItemRenderer extends CustomRenderedItemModelRenderer {
 		float offset = -0.125f;
 		float worldTime = AnimationTickHolder.getRenderTime() / 10;
 		float angle = worldTime * -12.5f;
-		if (stack.getCapability(Capabilities.FluidHandler.ITEM).getFluidInTank(0).getAmount() > 0) {
-			angle = worldTime * (-12.5f + (float) Math.round((stack.getCapability(Capabilities.FluidHandler.ITEM).getFluidInTank(0).getAmount() / (CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity * 5f)) * -15) * 4f);
-			if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("tagAction"))
+		if (stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null).getFluidInTank(0).getAmount() > 0) {
+			angle = worldTime * (-12.5f + (float) Math.round((stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null).getFluidInTank(0).getAmount() / (CreateSaModVariables.MapVariables.get(player.level()).gadgetCapacity * 5f)) * -15) * 4f);
+			if (StackData.read(stack).getBoolean("tagAction"))
 				angle = worldTime * -180.0f;
 		}
 		float speed = CreateClient.POTATO_CANNON_RENDER_HANDLER.getAnimation(mainHand ^ leftHanded, AnimationTickHolder.getPartialTicks());
@@ -61,7 +60,7 @@ public class BlockPickerItemRenderer extends CustomRenderedItemModelRenderer {
 		ms.popPose();
 		ms.pushPose();
 		ms.translate(0, offset, 0);
-		if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("tagAction"))
+		if (StackData.read(stack).getBoolean("tagAction"))
 			ms.mulPose(Axis.ZP.rotationDegrees((float) Mth.cos(angle * -100.0f) * 3.2f));
 		ms.translate(0, -offset, 0);
 		renderer.render(MAGNET.get(), light);

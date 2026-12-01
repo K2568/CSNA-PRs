@@ -1,8 +1,9 @@
 package net.furtitwo.createstuffadditions.logic.armor;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraft.core.registries.Registries;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +25,7 @@ import net.furtitwo.createstuffadditions.init.CreateSaModItems;
  * Slime armour. Boots: no fall damage and bounce back up on landing (sneak to stop bouncing).
  * Helmet: cling to a ceiling right above the head, and bounce off walls when flying into them with an elytra.
  */
-@EventBusSubscriber
+@Mod.EventBusSubscriber
 public final class SlimeArmor {
 	/** Downward speed of the last airborne tick, in the player's persistent data. */
 	private static final String FALL_SPEED_KEY = "slimeFalling";
@@ -72,7 +73,7 @@ public final class SlimeArmor {
 
 	/** Flying into a wall with the slime helmet: cancel the damage, take 0.2 instead and bounce back. */
 	@SubscribeEvent
-	public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+	public static void onIncomingDamage(LivingAttackEvent event) {
 		LivingEntity entity = event.getEntity();
 		DamageSource source = event.getSource();
 		float amount = event.getAmount();
@@ -82,13 +83,12 @@ public final class SlimeArmor {
 		Level level = entity.level();
 		playSlimeJump(level, entity, 1f);
 		// Re-enters this handler with 0.2, below the 0.5 threshold
-		entity.hurt(new DamageSource(level.holderOrThrow(DamageTypes.FLY_INTO_WALL)), 0.2f);
+		entity.hurt(new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.FLY_INTO_WALL)), 0.2f);
 		Vec3 look = entity.getLookAngle();
 		entity.setDeltaMovement(new Vec3(look.x * -0.2 * amount, look.y * -0.2 * amount, look.z * -0.2 * amount));
-		if (level instanceof ServerLevel server) {
+		if (level instanceof ServerLevel) {
 			ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
-			helmet.hurtAndBreak(1, server, null, item -> {
-			});
+			helmet.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
 		}
 	}
 

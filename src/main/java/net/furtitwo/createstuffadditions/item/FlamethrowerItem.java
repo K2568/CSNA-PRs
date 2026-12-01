@@ -1,15 +1,16 @@
 
 package net.furtitwo.createstuffadditions.item;
 
+import javax.annotation.Nullable;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.TooltipFlag;
@@ -81,7 +82,7 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 	@Override
 	public int getBarWidth(ItemStack stack) {
 		Entity entity = Minecraft.getInstance().player != null ? Minecraft.getInstance().player : null;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (handler == null)
 			return 0;
 		int amount = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
@@ -99,9 +100,9 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-		Level world = context.level();
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+		Level world = tooltipLevel;
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		int fuel = 0;
 		if (handler != null) {
 			fuel = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
@@ -119,7 +120,7 @@ public class FlamethrowerItem extends Item implements FuelableItem {
 			list.add(Component.translatable("item_desc.holdshift"));
 			list.add(Component.literal(Component.translatable("item_desc.fuel").getString() + " \u00A78" + fuel + "/" + max));
 		}
-		super.appendHoverText(stack, context, list, flag);
+		super.appendHoverText(stack, tooltipLevel, list, flag);
 	}
 
 	@Override

@@ -15,8 +15,8 @@ import net.furtitwo.createstuffadditions.init.CreateSaModParticleTypes;
 
 /** Hydraulic jetpack: water only, slow and low. */
 public class CopperJetpackItem extends JetpackItem {
-	public static final Stats STATS = new Stats(v -> v.copperJetpackSpeed, v -> v.copperJetpackMaxHeight, 10, 10, 5, 1, 0.8, 0.1, 0.2, 0.1, 0.15, ResourceLocation.parse("item.bucket.empty"), 0.05f, 2f);
-	private static final ResourceLocation TEXTURE = ResourceLocation.parse("create_sa:textures/entities/copper_jetpack.png");
+	public static final Stats STATS = new Stats(v -> v.copperJetpackSpeed, v -> v.copperJetpackMaxHeight, 10, 10, 5, 1, 0.8, 0.1, 0.2, 0.1, 0.15, new ResourceLocation("item.bucket.empty"), 0.05f, 2f);
+	private static final ResourceLocation TEXTURE = new ResourceLocation("create_sa:textures/entities/copper_jetpack.png");
 
 	public CopperJetpackItem() {
 		super(CSAArmorMaterials.COPPER_JETPACK, new Item.Properties(), FuelType.HYDRAULIC, "copper_jetpack", false, STATS);
@@ -28,7 +28,7 @@ public class CopperJetpackItem extends JetpackItem {
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation armorTexture(ItemStack stack, Entity entity) {
 		return TEXTURE;
 	}
 }

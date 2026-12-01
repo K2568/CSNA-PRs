@@ -1,10 +1,8 @@
 package net.furtitwo.createstuffadditions.entity;
 
-import net.furtitwo.createstuffadditions.compat.sable.SubLevels;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraftforge.common.ForgeMod;
 
-import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.FallingBlock;
@@ -47,12 +45,13 @@ public class LiftedBlockEntity extends Mob {
 		super(type, world);
 		xpReward = 0;
 		setPersistenceRequired();
-		this.setPathfindingMalus(PathType.WATER, 0);
+		this.setPathfindingMalus(BlockPathTypes.WATER, 0);
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		SynchedEntityData builder = this.entityData;
 		builder.define(SPAWN_POS, BlockPos.ZERO);
 		builder.define(GROUND_TIME, 0);
 		builder.define(GRABBED, false);
@@ -91,7 +90,7 @@ public class LiftedBlockEntity extends Mob {
 	}
 
 	@Override
-	public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+	public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
 		return false;
 	}
 
@@ -153,8 +152,7 @@ public class LiftedBlockEntity extends Mob {
 		if (this.onGround() && !this.entityData.get(GRABBED)) {
 			this.entityData.set(GROUND_TIME, this.entityData.get(GROUND_TIME) + 1);
 			if (this.entityData.get(GROUND_TIME) > 10 && !this.level().isClientSide()) {
-				// Landed on a Sable structure: place the block into it (its plot), otherwise in the world
-				BlockPos pos = SubLevels.feetBlockPos(this);
+								BlockPos pos = BlockPos.containing(position());
 				if (this.getY() >= this.level().getMinBuildHeight() && FallingBlock.isFree(this.level().getBlockState(pos))) {
 					BlockState state = this.entityData.get(DATA_BLOCK).orElse(Blocks.AIR.defaultBlockState());
 					this.level().setBlock(pos, state, 3);
@@ -162,7 +160,7 @@ public class LiftedBlockEntity extends Mob {
 					if (!tag.isEmpty()) {
 						BlockEntity be = this.level().getBlockEntity(pos);
 						if (be != null) {
-							be.loadWithComponents(tag, this.level().registryAccess());
+							be.load(tag);
 						}
 					}
 				} else {
@@ -181,7 +179,7 @@ public class LiftedBlockEntity extends Mob {
 		if (state.hasBlockEntity()) {
 			BlockEntity be = level().getBlockEntity(pos);
 			if (be != null) {
-				CompoundTag tag = be.saveWithFullMetadata(level().registryAccess());
+				CompoundTag tag = be.saveWithFullMetadata();
 				this.entityData.set(DATA_BLOCK_ENTITY, tag);
 			}
 		} else {
@@ -191,8 +189,8 @@ public class LiftedBlockEntity extends Mob {
 	}
 
 	@Override
-	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData) {
-		SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData);
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag spawnTag) {
+		SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData, spawnTag);
 		this.setYRot(0.0F);
 		this.setXRot(0.0F);
 		this.setYHeadRot(0.0F);
@@ -201,7 +199,7 @@ public class LiftedBlockEntity extends Mob {
 		return data;
 	}
 
-	public static void init(RegisterSpawnPlacementsEvent event) {
+	public static void init() {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -211,8 +209,7 @@ public class LiftedBlockEntity extends Mob {
 		builder = builder.add(Attributes.ARMOR, 0);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 0);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 0);
-		builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
-		builder = builder.add(NeoForgeMod.SWIM_SPEED, 0);
+		builder = builder.add(ForgeMod.SWIM_SPEED.get(), 0);
 		return builder;
 	}
 }

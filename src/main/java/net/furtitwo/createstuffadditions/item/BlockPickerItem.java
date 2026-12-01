@@ -1,19 +1,19 @@
 
 package net.furtitwo.createstuffadditions.item;
 
+import net.furtitwo.createstuffadditions.util.StackData;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.fuel.FuelableItem;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +29,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.gui.screens.Screen;
@@ -74,7 +73,7 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 	@Override
 	public int getBarWidth(ItemStack stack) {
 		Entity entity = Minecraft.getInstance().player != null ? Minecraft.getInstance().player : null;
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		if (handler == null)
 			return 0;
 		int amount = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
@@ -92,9 +91,9 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-		Level world = context.level();
-		IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+	public void appendHoverText(ItemStack stack, @Nullable Level tooltipLevel, List<Component> list, TooltipFlag flag) {
+		Level world = tooltipLevel;
+		IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(null);
 		int water = 0;
 		if (handler != null) {
 			water = Math.round(handler.getFluidInTank(0).getAmount() * 0.1f);
@@ -112,7 +111,7 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 			list.add(Component.translatable("item_desc.holdshift"));
 			list.add(Component.literal(Component.translatable("item_desc.water").getString() + " \u00A78" + water + "/" + max));
 		}
-		super.appendHoverText(stack, context, list, flag);
+		super.appendHoverText(stack, tooltipLevel, list, flag);
 	}
 
 	@Override
@@ -167,7 +166,7 @@ public class BlockPickerItem extends Item implements CustomArmPoseItem, Fuelable
 	@Override
 	@Nullable
 	public ArmPose getArmPose(ItemStack stack, AbstractClientPlayer player, InteractionHand hand) {
-		if (player.getUsedItemHand() == hand && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("tagAction")) {
+		if (player.getUsedItemHand() == hand && StackData.read(stack).getBoolean("tagAction")) {
 			return ArmPose.BOW_AND_ARROW;
 		}
 		return ArmPose.ITEM;
