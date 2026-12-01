@@ -69,11 +69,8 @@ public final class GrapplinHook {
 			release(stack);
 			return true;
 		}
-		if (!FuelStorage.hasFuel(stack, FuelType.HEAT)) {
-			if (!level.isClientSide())
-				player.displayClientMessage(Component.translatableWithFallback("message.create_sa.grapplin_whisk.no_fuel", "The Grapplin Whisk needs fuel"), true);
+		if (!FuelStorage.hasFuel(stack, FuelType.HEAT))
 			return false;
-		}
 		Vec3 eye = player.getEyePosition(1f);
 		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getViewVector(1f).scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (hit.getType() != HitResult.Type.BLOCK)

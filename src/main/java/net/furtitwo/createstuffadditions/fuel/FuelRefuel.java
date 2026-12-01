@@ -1,6 +1,8 @@
 package net.furtitwo.createstuffadditions.fuel;
 
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 import net.minecraft.sounds.SoundEvent;
@@ -9,16 +11,35 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 
-/** Converts items (buckets, potions, sponges, burnables) into stored fluid. */
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Converts items (buckets, potions, sponges, burnables) into stored fluid. Shared by the inventory right-click
+ * ({@link #insert}, whole stack while CTRL is held) and by tossing items ({@code TossRefuelling}).
+ */
 public final class FuelRefuel {
 	private FuelRefuel() {
 	}
 
-	/** mB of lava-equivalent fuel one item gives: 10 mB per 200 ticks of burn time, as before. */
+	/**
+	 * What one item of a stack gives.
+	 *
+	 * @param valueMb   fluid given by one item, in mB
+	 * @param remainder container handed back for one item (bucket, bottle, sponge), or empty
+	 */
+	public record Source(FuelType.Resource resource, int valueMb, ItemStack remainder, SoundEvent sound) {
+	}
+
+	/**
+	 * mB of lava-equivalent fuel one item gives: 10 mB per 200 ticks of burn time.
+	 * Uses {@link ForgeHooks#getBurnTime}: on Forge 1.20.1 {@code ItemStack#getBurnTime} only asks the item's own
+	 * override and returns -1 for every vanilla fuel (coal, lava bucket...).
+	 */
 	public static int burnValueMb(ItemStack stack) {
-		int burnTime = stack.getBurnTime(null);
+		int burnTime = ForgeHooks.getBurnTime(stack, null);
 		return burnTime <= 0 ? 0 : (int) Math.round(burnTime * 0.005) * FuelStorage.MB_PER_UNIT;
 	}
 
@@ -43,42 +64,74 @@ public final class FuelRefuel {
 		return ItemStack.EMPTY;
 	}
 
+	/** What {@code stack} gives to a target accepting water and/or fuel (water is tried first), or null if nothing. */
+	@Nullable
+	public static Source sourceOf(ItemStack stack, boolean acceptsWater, boolean acceptsFuel) {
+		if (stack.isEmpty())
+			return null;
+		int water = waterValueMb(stack);
+		if (acceptsWater && water > 0)
+			return new Source(FuelType.Resource.WATER, water, waterRemainder(stack), SoundEvents.BUCKET_EMPTY);
+		int fuel = burnValueMb(stack);
+		if (acceptsFuel && fuel > 0)
+			return new Source(FuelType.Resource.LAVA, fuel, stack.getCraftingRemainingItem(), SoundEvents.FIRE_EXTINGUISH);
+		return null;
+	}
+
+	/** Free space, in mB, of the tank of {@code target} that accepts {@code resource} (0 if none). */
+	public static int space(ItemStack target, FuelType.Resource resource) {
+		IFluidHandlerItem handler = FuelStorage.handler(target);
+		if (handler == null)
+			return 0;
+		FluidStack probe = new FluidStack(resource.fluid, 1);
+		for (int tank = 0; tank < handler.getTanks(); tank++)
+			if (handler.isFluidValid(tank, probe))
+				return handler.getTankCapacity(tank) - handler.getFluidInTank(tank).getAmount();
+		return 0;
+	}
+
 	/**
-	 * Consumes one source item into the matching tank of {@code target}.
-	 * Returns false (letting vanilla swap the stacks) when the source is not usable or the tank is full.
+	 * How many of {@code available} items to use: one, or with {@code all} enough to fill the free space
+	 * (the last one may overflow, like a single item does). 0 when the tank is full.
 	 */
-	public static boolean insertOne(ItemStack target, FuelType type, ItemStack source, Player player, SlotAccess access) {
-		if (source.isEmpty())
+	public static int itemsToUse(ItemStack target, Source source, int available, boolean all) {
+		int space = space(target, source.resource());
+		if (space <= 0 || available <= 0)
+			return 0;
+		return all ? Math.min(available, (space + source.valueMb() - 1) / source.valueMb()) : 1;
+	}
+
+	/** Pours {@code count} items into {@code target}; returns the containers to hand back (empty if none). */
+	public static ItemStack pour(ItemStack target, Source source, int count) {
+		FuelStorage.fill(target, source.resource(), source.valueMb() * count, false);
+		if (source.remainder().isEmpty())
+			return ItemStack.EMPTY;
+		ItemStack given = source.remainder().copy();
+		given.setCount(count);
+		return given;
+	}
+
+	/**
+	 * Right-click of the cursor stack onto {@code target} in an inventory: one item, or with {@code all} (CTRL held)
+	 * as many as the tank can take. Returns false (letting vanilla swap the stacks) when nothing was inserted.
+	 */
+	public static boolean insert(ItemStack target, FuelType type, ItemStack source, Player player, SlotAccess access, boolean all) {
+		Source what = sourceOf(source, type.uses(FuelType.Resource.WATER), type.uses(FuelType.Resource.LAVA));
+		if (what == null)
 			return false;
-		FuelType.Resource resource;
-		int value;
-		ItemStack remainder;
-		SoundEvent sound;
-		int water = waterValueMb(source);
-		if (water > 0 && type.uses(FuelType.Resource.WATER)) {
-			resource = FuelType.Resource.WATER;
-			value = water;
-			remainder = waterRemainder(source);
-			sound = SoundEvents.BUCKET_EMPTY;
-		} else if (type.uses(FuelType.Resource.LAVA) && (value = burnValueMb(source)) > 0) {
-			resource = FuelType.Resource.LAVA;
-			remainder = source.getCraftingRemainingItem();
-			sound = SoundEvents.FIRE_EXTINGUISH;
-		} else {
+		int count = itemsToUse(target, what, source.getCount(), all);
+		if (count <= 0)
 			return false;
-		}
-		if (FuelStorage.space(target, type, resource) <= 0)
-			return false;
-		FuelStorage.fill(target, resource, value, false);
-		boolean lastOne = source.getCount() == 1;
-		source.shrink(1);
-		if (!remainder.isEmpty()) {
-			if (lastOne)
-				access.set(remainder);
+		ItemStack containers = pour(target, what, count);
+		boolean emptied = source.getCount() == count;
+		source.shrink(count);
+		if (!containers.isEmpty()) {
+			if (emptied && count <= containers.getMaxStackSize())
+				access.set(containers);
 			else
-				ItemHandlerHelper.giveItemToPlayer(player, remainder);
+				ItemHandlerHelper.giveItemToPlayer(player, containers);
 		}
-		player.playSound(sound, 0.8f, 0.8f + player.level().getRandom().nextFloat() * 0.1f);
+		player.playSound(what.sound(), 0.8f, 0.8f + player.level().getRandom().nextFloat() * 0.1f);
 		return true;
 	}
 }

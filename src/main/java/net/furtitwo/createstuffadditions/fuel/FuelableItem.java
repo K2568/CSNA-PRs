@@ -58,10 +58,10 @@ public interface FuelableItem {
 		return best;
 	}
 
-	/** Right-click a fuel/water source onto this item in an inventory. */
+	/** Right-click a fuel/water source onto this item in an inventory; with CTRL held, the whole stack is inserted. */
 	default boolean refuelFromCursor(ItemStack self, ItemStack source, Slot slot, ClickAction action, Player player, SlotAccess access) {
 		if (self.getCount() > 1 || action != ClickAction.SECONDARY || !slot.allowModification(player))
 			return false;
-		return FuelRefuel.insertOne(self, getFuelType(), source, player, access);
+		return FuelRefuel.insert(self, getFuelType(), source, player, access, BulkInsert.isHeld(player));
 	}
 }
