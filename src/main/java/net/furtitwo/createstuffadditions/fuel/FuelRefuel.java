@@ -45,10 +45,11 @@ public final class FuelRefuel {
 	}
 
 	/**
-	 * Consumes one source item into the matching tank of {@code target}.
+	 * Consumes source items into the matching tank of {@code target}: one item, or with {@code all} as many items of the
+	 * stack as the tank can take (holding CTRL). Container remainders (buckets, bottles, sponges) are given back.
 	 * Returns false (letting vanilla swap the stacks) when the source is not usable or the tank is full.
 	 */
-	public static boolean insertOne(ItemStack target, FuelType type, ItemStack source, Player player, SlotAccess access) {
+	public static boolean insert(ItemStack target, FuelType type, ItemStack source, Player player, SlotAccess access, boolean all) {
 		if (source.isEmpty())
 			return false;
 		FuelType.Resource resource;
@@ -68,16 +69,20 @@ public final class FuelRefuel {
 		} else {
 			return false;
 		}
-		if (FuelStorage.space(target, type, resource) <= 0)
+		int space = FuelStorage.space(target, type, resource);
+		if (space <= 0)
 			return false;
-		FuelStorage.fill(target, resource, value, false);
-		boolean lastOne = source.getCount() == 1;
-		source.shrink(1);
+		// Items needed to fill the free space (the last one may overflow, like a single insert does)
+		int count = all ? Math.min(source.getCount(), (space + value - 1) / value) : 1;
+		FuelStorage.fill(target, resource, value * count, false);
+		boolean emptied = source.getCount() == count;
+		source.shrink(count);
 		if (!remainder.isEmpty()) {
-			if (lastOne)
-				access.set(remainder);
+			ItemStack given = remainder.copyWithCount(count);
+			if (emptied && count <= given.getMaxStackSize())
+				access.set(given);
 			else
-				ItemHandlerHelper.giveItemToPlayer(player, remainder);
+				ItemHandlerHelper.giveItemToPlayer(player, given);
 		}
 		player.playSound(sound, 0.8f, 0.8f + player.level().getRandom().nextFloat() * 0.1f);
 		return true;
