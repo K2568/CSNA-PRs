@@ -68,28 +68,28 @@ public class CreateSaModItems {
 	// Tools
 	public static final DeferredItem<Item> BRASS_PICKAXE = tool("brass_pickaxe", Kind.PICKAXE, CSAToolTier.BRASS, 4f, -2.8f);
 	public static final DeferredItem<Item> BRASS_AXE = tool("brass_axe", Kind.AXE, CSAToolTier.BRASS, 8f, -3f);
-	public static final DeferredItem<Item> BRASS_SWORD = tool("brass_sword", Kind.SWORD, CSAToolTier.BRASS, 4f, -2.4f);
+	public static final DeferredItem<Item> BRASS_SWORD = tool("brass_sword", Kind.SWORD, CSAToolTier.BRASS, 6f, -2.4f);
 	public static final DeferredItem<Item> BRASS_SHOVEL = tool("brass_shovel", Kind.SHOVEL, CSAToolTier.BRASS, 3f, -3f);
-	public static final DeferredItem<Item> BRASS_HOE = tool("brass_hoe", Kind.HOE, CSAToolTier.BRASS, 1f, 0f);
+	public static final DeferredItem<Item> BRASS_HOE = tool("brass_hoe", Kind.HOE, CSAToolTier.BRASS, 0f, 0f);
 	public static final DeferredItem<Item> COPPER_PICKAXE = tool("copper_pickaxe", Kind.PICKAXE, CSAToolTier.COPPER, 4f, -2.8f);
 	public static final DeferredItem<Item> COPPER_AXE = tool("copper_axe", Kind.AXE, CSAToolTier.COPPER, 6f, -3.1f);
-	public static final DeferredItem<Item> COPPER_SWORD = tool("copper_sword", Kind.SWORD, CSAToolTier.COPPER, 3f, -2.4f);
+	public static final DeferredItem<Item> COPPER_SWORD = tool("copper_sword", Kind.SWORD, CSAToolTier.COPPER, 5f, -2.4f);
 	public static final DeferredItem<Item> COPPER_SHOVEL = tool("copper_shovel", Kind.SHOVEL, CSAToolTier.COPPER, 3f, -3f);
-	public static final DeferredItem<Item> COPPER_HOE = tool("copper_hoe", Kind.HOE, CSAToolTier.COPPER_HOE, 1f, 0f);
+	public static final DeferredItem<Item> COPPER_HOE = tool("copper_hoe", Kind.HOE, CSAToolTier.COPPER_HOE, 0f, 0f);
 	public static final DeferredItem<Item> ZINC_PICKAXE = tool("zinc_pickaxe", Kind.PICKAXE, CSAToolTier.ZINC, 4f, -2.8f);
 	public static final DeferredItem<Item> ZINC_AXE = tool("zinc_axe", Kind.AXE, CSAToolTier.ZINC, 8f, -2.8f);
-	public static final DeferredItem<Item> ZINC_SWORD = tool("zinc_sword", Kind.SWORD, CSAToolTier.ZINC, 3f, -2.2f);
+	public static final DeferredItem<Item> ZINC_SWORD = tool("zinc_sword", Kind.SWORD, CSAToolTier.ZINC, 5f, -2.2f);
 	public static final DeferredItem<Item> ZINC_SHOVEL = tool("zinc_shovel", Kind.SHOVEL, CSAToolTier.ZINC, 3f, -3f);
-	public static final DeferredItem<Item> ZINC_HOE = tool("zinc_hoe", Kind.HOE, CSAToolTier.ZINC, 1f, 0f);
+	public static final DeferredItem<Item> ZINC_HOE = tool("zinc_hoe", Kind.HOE, CSAToolTier.ZINC, 0f, 0f);
 	// Rose quartz tools reach 3 blocks further
 	public static final DeferredItem<Item> ROSE_QUARTZ_PICKAXE = tool("rose_quartz_pickaxe", Kind.PICKAXE, CSAToolTier.ROSE_QUARTZ, 3f, -2.8f, 3, ToolBehaviour.NONE);
 	public static final DeferredItem<Item> ROSE_QUARTZ_SHOVEL = tool("rose_quartz_shovel", Kind.SHOVEL, CSAToolTier.ROSE_QUARTZ, 3.5f, -3f, 3, ToolBehaviour.NONE);
 	public static final DeferredItem<Item> ROSE_QUARTZ_AXE = tool("rose_quartz_axe", Kind.AXE, CSAToolTier.ROSE_QUARTZ, 8f, -2.9f, 3, ToolBehaviour.NONE);
-	public static final DeferredItem<Item> ROSE_QUARTZ_SWORD = tool("rose_quartz_sword", Kind.SWORD, CSAToolTier.ROSE_QUARTZ, 5f, -2.2f, 3, ToolBehaviour.NONE);
+	public static final DeferredItem<Item> ROSE_QUARTZ_SWORD = tool("rose_quartz_sword", Kind.SWORD, CSAToolTier.ROSE_QUARTZ, 7f, -2.2f, 3, ToolBehaviour.NONE);
 	public static final DeferredItem<Item> BLAZING_PICKAXE = tool("blazing_pickaxe", Kind.PICKAXE, CSAToolTier.BLAZING, 3.5f, -2.8f, 0, ToolBehaviour.BLAZING_PICKAXE);
 	public static final DeferredItem<Item> BLAZING_SHOVEL = tool("blazing_shovel", Kind.SHOVEL, CSAToolTier.BLAZING, 4f, -3f, 0, ToolBehaviour.BLAZING_SHOVEL);
 	public static final DeferredItem<Item> BLAZING_AXE = tool("blazing_axe", Kind.AXE, CSAToolTier.BLAZING, 7.5f, -3f, 0, ToolBehaviour.BLAZING_AXE);
-	public static final DeferredItem<Item> BLAZING_CLEAVER = tool("blazing_cleaver", Kind.SWORD, CSAToolTier.BLAZING, 3.5f, -2.4f, 0, ToolBehaviour.BLAZING_CLEAVER);
+	public static final DeferredItem<Item> BLAZING_CLEAVER = tool("blazing_cleaver", Kind.SWORD, CSAToolTier.BLAZING, 5.5f, -2.4f, 0, ToolBehaviour.BLAZING_CLEAVER);
 
 	// ---- Drone, gadgets and their components ----
 	public static final DeferredItem<Item> ZINC_HANDLE = simple("zinc_handle", 64);
@@ -117,7 +117,7 @@ public class CreateSaModItems {
 	public static final DeferredItem<Item> EXPERIENCE_PICKAXE = tool("experience_pickaxe", Kind.PICKAXE, CSAToolTier.EXPERIENCE, 4f, -2f, 0, ToolBehaviour.EXPERIENCE);
 	public static final DeferredItem<Item> EXPERIENCE_SHOVEL = tool("experience_shovel", Kind.SHOVEL, CSAToolTier.EXPERIENCE, 3f, -2.3f, 0, ToolBehaviour.EXPERIENCE);
 	public static final DeferredItem<Item> EXPERIENCE_AXE = tool("experience_axe", Kind.AXE, CSAToolTier.EXPERIENCE, 6f, -2.5f, 0, ToolBehaviour.EXPERIENCE);
-	public static final DeferredItem<Item> EXPERIENCE_SWORD = tool("experience_sword", Kind.SWORD, CSAToolTier.EXPERIENCE, 2.5f, -2f, 0, ToolBehaviour.EXPERIENCE);
+	public static final DeferredItem<Item> EXPERIENCE_SWORD = tool("experience_sword", Kind.SWORD, CSAToolTier.EXPERIENCE, 4.5f, -2f, 0, ToolBehaviour.EXPERIENCE);
 	public static final DeferredItem<Item> PORTABLE_DRILL = REGISTRY.register("portable_drill", PortableDrillItem::new);
 	public static final DeferredItem<Item> GRAPPLIN_WHISK = REGISTRY.register("grapplin_whisk", GrapplinWhiskItem::new);
 	public static final DeferredItem<Item> BLOCK_PICKER = REGISTRY.register("block_picker", BlockPickerItem::new);
