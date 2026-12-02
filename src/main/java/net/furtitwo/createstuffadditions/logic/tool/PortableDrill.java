@@ -1,5 +1,7 @@
 package net.furtitwo.createstuffadditions.logic.tool;
 
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 
 import net.minecraft.core.BlockPos;
@@ -11,7 +13,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,8 +55,7 @@ public final class PortableDrill {
 
 		if (CreateSaModEnchantments.level(drill, CreateSaModEnchantments.DIGGING) != 0 && CreateSaModVariables.MapVariables.get(world).enableDiggingEnchant && !entity.isShiftKeyDown() && minedState.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
 			// minedState, not world.getBlockState(pos): mineBlock runs after the block was removed (it is air there)
-			Vec3 eye = entity.getEyePosition(1f);
-			Direction face = entity.level().clip(new ClipContext(eye, eye.add(entity.getViewVector(1f).scale(5)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, entity)).getDirection();
+			Direction face = minedFace(world, pos, minedState, entity);
 			List<Cut> cuts = switch (face.getAxis()) {
 				case Y -> CUTS_Y;
 				case Z -> CUTS_Z;
@@ -64,6 +64,22 @@ public final class PortableDrill {
 			for (Cut cut : cuts)
 				dig(world, pos, cut, drill);
 		}
+	}
+
+	/**
+	 * Face of the mined block the player is looking at. The block was already removed when mineBlock runs, so a world
+	 * raycast would go through the hole and hit another block: cast the look ray against the mined block's own shape.
+	 */
+	private static Direction minedFace(LevelAccessor world, BlockPos pos, BlockState minedState, Entity entity) {
+		Vec3 eye = entity.getEyePosition(1f);
+		Vec3 look = entity.getViewVector(1f);
+		VoxelShape shape = minedState.getShape(world, pos);
+		if (!shape.isEmpty()) {
+			BlockHitResult hit = shape.clip(eye, eye.add(look.scale(8)), pos);
+			if (hit != null)
+				return hit.getDirection();
+		}
+		return Direction.getNearest(look.x, look.y, look.z).getOpposite();
 	}
 
 	/** Called every tick while the drill is the selected hotbar item: mining fatigue III while a tank is empty. */

@@ -1,5 +1,6 @@
 package net.furtitwo.createstuffadditions.logic.event;
 
+import net.furtitwo.createstuffadditions.network.CreateSaModVariables;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -47,5 +48,7 @@ public final class ConfigSync {
 		vars.enableVaultDroneModule = CreateSaConfigConfiguration.ENABLEVAULTDRONEMODULE.get();
 		vars.MagnetModuleBlockLimitation = CreateSaConfigConfiguration.MAGNETMODULEBLOCKLIMITATION.get();
 		vars.syncData(level);
+		// Fabric fires JOIN before the player is in the player list, so syncData (sent to the list) misses them
+		new CreateSaModVariables.SavedDataSyncMessage(0, vars).sendTo(player);
 	}
 }
