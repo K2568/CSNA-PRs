@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 
 import net.furtitwo.createstuffadditions.client.equipment.CreateSAPartialModels;
 import net.furtitwo.createstuffadditions.client.renderer.item.CreateSaItemRenderers;
-import net.furtitwo.createstuffadditions.compat.accessories.Accessories;
+import net.furtitwo.createstuffadditions.compat.BackSlot;
 import net.furtitwo.createstuffadditions.events.ClientEvents;
 import net.furtitwo.createstuffadditions.init.CreateSaModBlocks;
 import net.furtitwo.createstuffadditions.init.CreateSaModEntityRenderers;
@@ -46,7 +46,7 @@ public final class CreateSaClient implements ClientModInitializer {
 		DisabledEnchantmentTooltip.register();
 		// PORT: "render_type": "cutout_mipped" of the brass_cube block model is NeoForge/Forge-only
 		BlockRenderLayerMap.INSTANCE.putBlock(CreateSaModBlocks.BRASS_CUBE.get(), RenderType.cutoutMipped());
-		// Optional Accessories back jetpack renderer (was Curios)
-		Accessories.initClient();
+		// Optional back jetpack renderer, Accessories and/or Trinkets (was Curios)
+		BackSlot.initClient();
 	}
 }

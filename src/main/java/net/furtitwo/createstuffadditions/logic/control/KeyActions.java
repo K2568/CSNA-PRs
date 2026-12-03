@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import net.furtitwo.createstuffadditions.compat.accessories.Accessories;
+import net.furtitwo.createstuffadditions.compat.BackSlot;
 import net.furtitwo.createstuffadditions.item.armor.JetpackItem;
 import net.furtitwo.createstuffadditions.init.CreateSaModItems;
 
@@ -26,7 +26,7 @@ public final class KeyActions {
 
 	/** Flight key pressed / released: stores the flight wish while a jetpack is worn. */
 	public static void onFlyKey(Player player, boolean pressed) {
-		if (player.getItemBySlot(EquipmentSlot.CHEST).is(JETPACKS) || !Accessories.findFirst(player, stack -> stack.is(JETPACKS)).isEmpty())
+		if (player.getItemBySlot(EquipmentSlot.CHEST).is(JETPACKS) || !BackSlot.findFirst(player, stack -> stack.is(JETPACKS)).isEmpty())
 			// PORT: Forge getPersistentData() -> Porting-Lib getCustomData() (interface injected on Entity, same "ForgeData" NBT)
 			player.getCustomData().putBoolean(JetpackItem.FLYING_KEY, pressed);
 	}

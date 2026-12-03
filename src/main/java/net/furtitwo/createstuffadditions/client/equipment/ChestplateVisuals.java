@@ -107,7 +107,7 @@ public final class ChestplateVisuals {
 	}
 
 	/**
-	 * Back jetpack worn in the Accessories "back" slot (not a chestplate, so not in the map; rendered by the Accessories renderer).
+	 * Back jetpack worn in the Accessories "back" slot (not a chestplate, so not in the map; rendered by BackJetpackRenderer from the Accessories / Trinkets renderers).
 	 * Two propellers upright like on the andesite jetpack: the stick pokes out of the top bar, the blade stays inside
 	 * the side tanks. Plus the cog on the back of the pack, at the places of the old model's shafts and cogwheel.
 	 */

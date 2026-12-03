@@ -27,9 +27,9 @@ import io.github.fabricators_of_create.porting_lib.item.EquipmentItem;
 import java.util.List;
 
 /**
- * Steam jetpack worn in the Accessories "back" slot (Curios on Forge), so the chest slot stays free for real armour.
- * Same flight model and stats as the brass jetpack. The item itself never references Accessories: the accessory behaviour
- * (tick, renderer) is attached by {@code compat.accessories} only when Accessories is loaded, and the item is only craftable then.
+ * Steam jetpack worn in the Accessories or Trinkets "back" slot (Curios on Forge), so the chest slot stays free for real armour.
+ * Same flight model and stats as the brass jetpack. The item itself never references a slot mod: the slot behaviour
+ * (tick, renderer) is attached by {@code compat.BackSlot} only when Accessories or Trinkets is loaded, and the item is only craftable then.
  * It can never be worn as a chestplate (no chest slot, no armour attributes).
  * PORT: class name and item id {@code curios_jetpack} kept so worlds and recipes stay compatible.
  */
@@ -41,7 +41,7 @@ public class CuriosJetpackItem extends JetpackItem implements EquipmentItem {
 		super(CSAArmorMaterials.BRASS_JETPACK, new Item.Properties(), FuelType.STEAM, "curios_jetpack", false, BrassJetpackItem.STATS);
 	}
 
-	/** Called every tick by the Accessories back slot on both sides, like {@code inventoryTick} for a worn chestplate. */
+	/** Called every tick by the Accessories / Trinkets back slot on both sides, like {@code inventoryTick} for a worn chestplate. */
 	public void tickInCurioSlot(ItemStack stack, Player player) {
 		tickWorn(stack, player.level(), player);
 	}

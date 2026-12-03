@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.furtitwo.createstuffadditions.compat.accessories.Accessories;
+import net.furtitwo.createstuffadditions.compat.BackSlot;
 import net.furtitwo.createstuffadditions.fuel.FuelStorage;
 import net.furtitwo.createstuffadditions.fuel.FuelType;
 import net.furtitwo.createstuffadditions.item.CustomFluidHandlerItemStack;
@@ -142,7 +142,7 @@ public final class TankFilling {
 			offer(living.getMainHandItem(), resource);
 			offer(living.getOffhandItem(), resource);
 			offer(living.getItemBySlot(EquipmentSlot.CHEST), resource);
-			offer(Accessories.findFirst(living, stack -> stack.is(acceptingTag(resource))), resource); // PORT: Curios -> Accessories
+			offer(BackSlot.findFirst(living, stack -> stack.is(acceptingTag(resource))), resource); // PORT: Curios -> Accessories / Trinkets
 		}
 
 		private void offer(ItemStack target, FuelType.Resource resource) {

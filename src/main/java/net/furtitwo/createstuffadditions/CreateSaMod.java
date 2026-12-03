@@ -24,7 +24,7 @@ import net.furtitwo.createstuffadditions.init.CreateSaModEntities;
 import net.furtitwo.createstuffadditions.init.CreateSaModEnchantments;
 import net.furtitwo.createstuffadditions.init.CreateSaModBlocks;
 import net.furtitwo.createstuffadditions.init.ModCapabilities;
-import net.furtitwo.createstuffadditions.compat.accessories.Accessories;
+import net.furtitwo.createstuffadditions.compat.BackSlot;
 import net.furtitwo.createstuffadditions.fuel.BulkInsert;
 import net.furtitwo.createstuffadditions.logic.armor.NetheriteFireImmunity;
 import net.furtitwo.createstuffadditions.logic.armor.SlimeArmor;
@@ -89,8 +89,8 @@ public class CreateSaMod implements ModInitializer {
 		ConfigSync.register();
 		DevPlayerDrops.register();
 
-		// Optional Accessories compat (was Curios), after item registration
-		Accessories.init();
+		// Optional back slot compat, Accessories and/or Trinkets (was Curios), after item registration
+		BackSlot.init();
 
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {

@@ -124,7 +124,7 @@ public class CreateSaModItems {
 	public static final RegistryEntry<Item> BRASS_CUBE = block(CreateSaModBlocks.BRASS_CUBE);
 	public static final RegistryEntry<Item> CHAINS = register("chains", ChainsItem::new);
 	public static final RegistryEntry<Item> NETHERITE_JETPACK_CHESTPLATE = register("netherite_jetpack_chestplate", NetheriteJetpackItem::new);
-	// Accessories back-slot jetpack (was Curios): always registered (world/registry safe), only craftable and listed when Accessories is loaded
+	// Back-slot jetpack (was Curios): always registered (world/registry safe), only craftable and listed when Accessories or Trinkets is loaded
 	public static final RegistryEntry<Item> CURIOS_JETPACK = register("curios_jetpack", CuriosJetpackItem::new);
 	public static final RegistryEntry<Item> INCOMPLETE_CURIOS_JETPACK = incomplete("incomplete_curios_jetpack", 1);
 	public static final RegistryEntry<Item> NETHERITE_EXOSKELETON_CHESTPLATE = register("netherite_exoskeleton_chestplate", NetheriteExoskeletonItem::new);

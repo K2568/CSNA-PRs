@@ -8,7 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.util.function.Predicate;
 
 /**
- * Optional Accessories compatibility (replaces the Forge Curios compat). Safe to call without Accessories: every method answers
+ * Optional Accessories compatibility (one of the two back slot mods, see {@code compat.BackSlot}). Safe to call without Accessories: every method answers
  * "nothing equipped". Classes touching the Accessories API ({@link AccessoriesCompat}, {@link AccessoriesClientCompat}) are only
  * loaded behind {@link #isLoaded()}.
  */

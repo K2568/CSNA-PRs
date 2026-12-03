@@ -43,7 +43,7 @@ public class FuelableChestplateLayer<T extends LivingEntity, M extends EntityMod
 		renderBack(ms, buffer, light, entity, model, stack, item, visual.back());
 	}
 
-	/** Renders {@code back} at the back anchor of {@code model}'s body. Also used by the Accessories back jetpack renderer. */
+	/** Renders {@code back} at the back anchor of {@code model}'s body. Also used by the back jetpack renderer (BackJetpackRenderer). */
 	public static void renderBack(PoseStack ms, MultiBufferSource buffer, int light, LivingEntity entity, HumanoidModel<?> model, ItemStack stack, FuelableChestplateItem item, ChestplateVisual.PartialRenderer back) {
 		boolean fueled = item.hasFuel(stack);
 		boolean flying = fueled && FuelStorage.isFlying(stack);

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.loader.api.FabricLoader;
+import net.furtitwo.createstuffadditions.compat.BackSlot;
 
 import net.furtitwo.createstuffadditions.util.RegistryEntry;
 
@@ -91,8 +91,8 @@ public class CreateSaModTabs {
 				tabData.accept(CreateSaModItems.BLOCK_PICKER.get());
 				tabData.accept(CreateSaModBlocks.BRASS_CUBE.get().asItem());
 				tabData.accept(CreateSaModItems.NETHERITE_JETPACK_CHESTPLATE.get());
-				// Was Curios.isLoaded(): the back-slot jetpack is only listed when Accessories is present
-				if (FabricLoader.getInstance().isModLoaded("accessories"))
+				// Was Curios.isLoaded(): the back-slot jetpack is only listed when Accessories or Trinkets is present
+				if (BackSlot.isAvailable())
 					tabData.accept(CreateSaModItems.CURIOS_JETPACK.get());
 				tabData.accept(CreateSaModItems.NETHERITE_EXOSKELETON_CHESTPLATE.get());
 				acceptEnchantedBooks(tabData);
