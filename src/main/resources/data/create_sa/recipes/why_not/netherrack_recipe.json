@@ -2,11 +2,11 @@
   "type": "create:filling",
   "ingredients": [
     {
-      "item": "minecraft:dead_fire_coral_block"
+      "item": "minecraft:cobblestone"
     },
     {
       "fluid": "create:potion",
-      "amount": 25,
+      "amount": 2025,
       "nbt": {
         "Potion": "minecraft:healing",
         "Bottle": "REGULAR"
@@ -15,7 +15,7 @@
   ],
   "results": [
     {
-      "item": "minecraft:fire_coral_block"
+      "item": "minecraft:netherrack"
     }
   ]
 }
