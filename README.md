@@ -97,7 +97,7 @@ The MCreator heritage is still visible in a few class names, and the details of 
 ## Usage of AI
 
 AI coding assistants help with porting between loaders, refactoring the old MCreator code and debugging.
-All designs, models, textures and gameplay are totally hand-made or modified version of Create's Assets, and every change is reviewed and tested in game before release, the skeleton of the project is totally mine.
+All designs, models, textures and gameplay are totally hand-made or modified version of Create's Assets, and every change is reviewed and tested in game before release, the skeleton of the project is totally made by Furti_Two. And the future of the projet is in his/your hands, not AI.
 
 ## Make your own addon
 
